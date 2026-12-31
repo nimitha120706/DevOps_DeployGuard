@@ -1,4 +1,13 @@
+# Use replicaCount > 1 only with postgresql.enabled (SQLite PVC is ReadWriteOnce).
 replicaCount: 1
+
+postgresql:
+  enabled: false
+  image: postgres:16-alpine
+  user: civictrack
+  password: civictrack
+  database: civictrack
+  storage: 1Gi
 
 image:
   repository: civictrack

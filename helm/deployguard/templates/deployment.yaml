@@ -25,6 +25,18 @@ spec:
         runAsUser: 10001
         runAsGroup: 10001
         fsGroup: 10001
+      {{- if .Values.postgresql.enabled }}
+      initContainers:
+        - name: wait-for-postgresql
+          image: {{ .Values.postgresql.image }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h {{ include "deployguard.fullname" . }}-postgresql -p 5432 -U {{ .Values.postgresql.user }}; do
+                sleep 2
+              done
+      {{- end }}
       containers:
         - name: civictrack
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -42,7 +54,11 @@ spec:
               protocol: TCP
           env:
             - name: DATABASE_URL
+              {{- if .Values.postgresql.enabled }}
+              value: "postgresql://{{ .Values.postgresql.user }}:{{ .Values.postgresql.password }}@{{ include "deployguard.fullname" . }}-postgresql:5432/{{ .Values.postgresql.database }}"
+              {{- else }}
               value: {{ .Values.env.DATABASE_URL | quote }}
+              {{- end }}
             - name: DEMO_ENABLED
               value: {{ .Values.env.DEMO_ENABLED | quote }}
             - name: APP_VERSION

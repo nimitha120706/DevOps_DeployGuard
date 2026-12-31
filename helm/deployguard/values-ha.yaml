@@ -1,0 +1,14 @@
+# High-availability lab profile: PostgreSQL + 2 app replicas (no SQLite PVC).
+# Usage:
+#   helm upgrade --install civictrack ./helm/deployguard -f helm/deployguard/values-ha.yaml ...
+
+postgresql:
+  enabled: true
+
+replicaCount: 2
+
+persistence:
+  enabled: false
+
+env:
+  DATABASE_URL: ""
