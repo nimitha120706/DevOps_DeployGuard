@@ -34,6 +34,8 @@ pipeline {
         SONAR_PROJECT      = 'deployguard-civictrack'
         COMPOSE_URL        = 'http://127.0.0.1:5000'
         K8S_NODEPORT_URL   = 'http://127.0.0.1:30080'
+        DEMO_LOGIN_USER    = 'civictrack-demo'
+        DEMO_LOGIN_PASSWORD = 'DeployGuard@2025'
     }
 
     options {
@@ -184,7 +186,11 @@ pipeline {
                     BASE_URL=$(scripts/resolve-e2e-url.sh)
                     echo "Selenium base URL: $BASE_URL"
                     cd selenium-tests
-                    mvn -B -Dtest.baseUrl="$BASE_URL" test
+                    mvn -B \
+                      -Dtest.baseUrl="$BASE_URL" \
+                      -Dtest.login.user="${DEMO_LOGIN_USER:-civictrack-demo}" \
+                      -Dtest.login.password="${DEMO_LOGIN_PASSWORD:-DeployGuard@2025}" \
+                      test
                 '''
             }
         }

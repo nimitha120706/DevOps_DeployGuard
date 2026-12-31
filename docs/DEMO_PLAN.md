@@ -6,6 +6,12 @@
 - Copy `.env.example` → `.env`; set `SLACK_WEBHOOK_URL` if demonstrating alerts.
 - Build: `docker compose up --build` **or** `.\scripts\Start-DeployGuard.ps1`.
 
+## Act 0 — Selenium login (2 min, optional on projector)
+
+1. Show Jenkins **Selenium** stage or run `mvn test` locally — Chrome opens `/login`.
+2. Demo user `civictrack-demo` / password from `.env` → **System status** dashboard.
+3. Mention invalid-password and logout cases in `LoginAutomationTest`.
+
 ## Act 1 — CivicTrack baseline (3 min)
 
 1. Open app URL (`http://127.0.0.1:5000` or NodePort `30080`).
