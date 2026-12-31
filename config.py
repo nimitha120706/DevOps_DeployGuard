@@ -6,10 +6,12 @@ class Config:
     _default_sqlite = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "data", "civictrack.db"
     )
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        f"sqlite:///{_default_sqlite}",
-    )
+    _database_url = os.getenv("DATABASE_URL", f"sqlite:///{_default_sqlite}")
+    if _database_url.startswith("postgresql://"):
+        _database_url = _database_url.replace(
+            "postgresql://", "postgresql+psycopg2://", 1
+        )
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     DEMO_ENABLED = os.getenv("DEMO_ENABLED", "false").lower() == "true"
     APP_VERSION = os.getenv("APP_VERSION", "2.0.0")

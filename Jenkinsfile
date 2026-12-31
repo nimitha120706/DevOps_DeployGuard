@@ -118,7 +118,12 @@ pipeline {
         stage('Compose Up & Newman') {
             steps {
                 bat '''
-                    docker compose up -d --build --wait
+                    docker compose version >nul 2>&1
+                    if errorlevel 1 (
+                        docker-compose up -d --build
+                    ) else (
+                        docker compose up -d --build --wait
+                    )
 
                     curl.exe --fail --retry 30 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/
 
@@ -287,7 +292,14 @@ pipeline {
                 // Stop test containers without deleting their volumes.
                 bat(
                     returnStatus: true,
-                    script: 'docker compose down'
+                    script: '''
+                        docker compose version >nul 2>&1
+                        if errorlevel 1 (
+                            docker-compose down
+                        ) else (
+                            docker compose down
+                        )
+                    '''
                 )
             }
         }
