@@ -1,0 +1,52 @@
+replicaCount: 1
+
+image:
+  repository: civictrack
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: "civictrack"
+
+service:
+  type: NodePort
+  port: 5000
+  nodePort: 30080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  liveness:
+    path: /health
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /ready
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 3
+
+env:
+  DEMO_ENABLED: "true"
+  APP_VERSION: "2.0.0"
+  SECRET_KEY: "deployguard-k8s-demo"
+  # SQLite on PVC for persistence across pod restarts (Compose uses PostgreSQL)
+  DATABASE_URL: "sqlite:////data/civictrack.db"
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mountPath: /data
+
+rollingUpdate:
+  maxUnavailable: 0
+  maxSurge: 1

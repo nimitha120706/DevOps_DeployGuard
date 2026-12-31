@@ -1,0 +1,6 @@
+apiVersion: v2
+name: deployguard
+description: DeployGuard 2.0 — CivicTrack workload with Kubernetes self-healing probes
+type: application
+version: 2.0.0
+appVersion: "2.0.0"
