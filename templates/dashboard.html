@@ -14,15 +14,18 @@
                 <span class="version">v{{ app_version }}</span>
             </div>
             <div class="nav-links">
-                <a href="{{ url_for('home') }}">CivicTrack</a>
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('civictrack.home') }}">CivicTrack</a>
+                <span class="muted">Signed in as {{ auth_user }}</span>
+                <form method="post" action="{{ url_for('civictrack.logout') }}" style="display:inline">
+                    <button id="logoutButton" type="submit" class="link-button">Logout</button>
+                </form>
             </div>
         </nav>
     </header>
 
-    <main class="dashboard-main">
+    <main id="dashboardMain" class="dashboard-main">
         <section class="card">
-            <h1>System status</h1>
+            <h1 id="dashboardTitle">System status</h1>
             <p class="muted">Live status from <code>/api/status</code>, <code>/health</code>, and <code>/ready</code>.</p>
             <div id="dashHealth" class="status checking">Loading…</div>
             <div id="dashReady" class="status checking">Loading…</div>

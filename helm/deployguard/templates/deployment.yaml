@@ -73,6 +73,10 @@ spec:
             - name: SLACK_CHANNEL
               value: {{ .Values.env.SLACK_CHANNEL | quote }}
             {{- end }}
+            - name: DEMO_LOGIN_USER
+              value: {{ .Values.env.DEMO_LOGIN_USER | quote }}
+            - name: DEMO_LOGIN_PASSWORD
+              value: {{ .Values.env.DEMO_LOGIN_PASSWORD | quote }}
           volumeMounts:
             {{- if .Values.persistence.enabled }}
             - name: data

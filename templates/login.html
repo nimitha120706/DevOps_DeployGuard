@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeployGuard — Sign in</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="nav-bar">
+            <div class="brand">
+                <h2>DeployGuard</h2>
+                <span class="version">v{{ app_version }}</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('civictrack.home') }}">CivicTrack</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <section class="card login-card">
+            <h1>Dashboard sign in</h1>
+            <p class="muted">Use the demo credentials configured in <code>DEMO_LOGIN_USER</code> / <code>DEMO_LOGIN_PASSWORD</code>.</p>
+
+            <form id="loginForm" method="post" action="{{ url_for('civictrack.login') }}" novalidate>
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" value="{{ username or '' }}">
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password">
+
+                <p id="loginError" class="login-error" role="alert"{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
+                <p id="usernameValidation" class="login-error" role="alert"{% if not username_error %} hidden{% endif %}>{{ username_error or '' }}</p>
+                <p id="passwordValidation" class="login-error" role="alert"{% if not password_error %} hidden{% endif %}>{{ password_error or '' }}</p>
+
+                <button id="loginButton" type="submit" class="primary-button">Login</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

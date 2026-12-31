@@ -46,6 +46,8 @@ env:
   DEMO_ENABLED: "true"
   APP_VERSION: "2.0.0"
   SECRET_KEY: "deployguard-k8s-demo"
+  DEMO_LOGIN_USER: "civictrack-demo"
+  DEMO_LOGIN_PASSWORD: "DeployGuard@2025"
   # SQLite on PVC for persistence across pod restarts (Compose uses PostgreSQL)
   DATABASE_URL: "sqlite:////data/civictrack.db"
 

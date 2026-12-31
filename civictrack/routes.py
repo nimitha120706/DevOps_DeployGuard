@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, redirect, render_template, request, session, url_for
 
+from civictrack.auth import credentials_valid, login_required
 from models import VALID_CATEGORIES, VALID_STATUSES, Complaint, db
 
 civictrack_bp = Blueprint("civictrack", __name__)
@@ -27,12 +28,70 @@ def home():
     )
 
 
+@civictrack_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("auth_user"):
+        return redirect(url_for("civictrack.dashboard"))
+
+    error = None
+    username_error = None
+    password_error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username:
+            username_error = "Username is required."
+        if not password:
+            password_error = "Password is required."
+
+        if username_error or password_error:
+            return (
+                render_template(
+                    "login.html",
+                    error=error,
+                    username_error=username_error,
+                    password_error=password_error,
+                    username=username,
+                    app_version=current_app.config["APP_VERSION"],
+                ),
+                400,
+            )
+
+        if credentials_valid(username, password):
+            session.clear()
+            session["auth_user"] = username
+            target = request.args.get("next") or url_for("civictrack.dashboard")
+            return redirect(target)
+
+        error = "Invalid username or password."
+
+    return render_template(
+        "login.html",
+        error=error,
+        username_error=username_error,
+        password_error=password_error,
+        username=request.form.get("username", "") if request.method == "POST" else "",
+        app_version=current_app.config["APP_VERSION"],
+    )
+
+
+@civictrack_bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    session.clear()
+    return redirect(url_for("civictrack.login"))
+
+
 @civictrack_bp.route("/dashboard")
+@login_required
 def dashboard():
     return render_template(
         "dashboard.html",
         demo_enabled=current_app.config["DEMO_ENABLED"],
         app_version=current_app.config["APP_VERSION"],
+        auth_user=session.get("auth_user"),
     )
 
 
