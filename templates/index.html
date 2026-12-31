@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack | DeployGuard 2.0</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="nav-bar">
+            <div class="brand">
+                <h2>CivicTrack</h2>
+                <span class="version">DeployGuard {{ app_version }}</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#report">Report</a>
+                <a href="#complaints">Track</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <span class="tag">INTELLIGENT APPLICATION RESILIENCE</span>
+        <h1>Report civic issues with confidence</h1>
+        <p>Citizen complaints are stored persistently while Kubernetes monitors health and recovers from failures automatically.</p>
+        <a href="#report" class="primary-button">File a complaint</a>
+    </section>
+
+    <main>
+        <section class="stats-row">
+            <div class="stat-card"><span class="stat-value">{{ stats.total }}</span><span class="stat-label">Total</span></div>
+            <div class="stat-card"><span class="stat-value">{{ stats.open }}</span><span class="stat-label">Open</span></div>
+            <div class="stat-card"><span class="stat-value">{{ stats.in_progress }}</span><span class="stat-label">In progress</span></div>
+            <div class="stat-card"><span class="stat-value">{{ stats.resolved }}</span><span class="stat-label">Resolved</span></div>
+        </section>
+
+        <section class="features">
+            <div class="card"><h3>Roads</h3><p>Potholes and damaged roads.</p></div>
+            <div class="card"><h3>Garbage</h3><p>Waste and sanitation issues.</p></div>
+            <div class="card"><h3>Streetlights</h3><p>Non-working lights.</p></div>
+            <div class="card"><h3>Water supply</h3><p>Leaks and low pressure.</p></div>
+        </section>
+
+        <section class="card report-section" id="report">
+            <h2>Submit a complaint</h2>
+            <form id="complaintForm">
+                <label for="name">Your name</label>
+                <input type="text" id="name" name="name" maxlength="120" required>
+
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select category</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" maxlength="5000" required></textarea>
+
+                <button type="submit" class="primary-button">Submit complaint</button>
+            </form>
+            <p id="complaintMessage" class="form-message" aria-live="polite"></p>
+        </section>
+
+        <section class="card" id="complaints">
+            <h2>Recent complaints</h2>
+            {% if complaints %}
+            <div class="complaint-table-wrap">
+            <table class="complaint-table">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Category</th><th>Status</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.name }}</td>
+                        <td>{{ c.category }}</td>
+                        <td><span class="badge badge-{{ c.status | lower | replace(' ', '-') }}">{{ c.status }}</span></td>
+                        <td>{{ c.description[:80] }}{% if c.description|length > 80 %}…{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <p class="muted">No complaints yet. Submit the first issue above.</p>
+            {% endif %}
+        </section>
+
+        {% if demo_enabled %}
+        <section class="card demo-panel">
+            <span class="tag">SELF-HEALING DEMO</span>
+            <h2>Failure simulation</h2>
+            <p>Triggers a real <code>/health</code> failure. Kubernetes liveness probes restart the pod; complaint data survives in the database.</p>
+            <div id="healthStatus" class="status checking" aria-live="polite">Checking availability…</div>
+            <p id="recoveryMessage" class="muted">Polling /health every 2s.</p>
+            <button id="failureButton" class="danger-button" disabled>Simulate application failure</button>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer><p>CivicTrack · Powered by DeployGuard 2.0</p></footer>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    {% if demo_enabled %}
+    <script src="{{ url_for('static', filename='deployguard-demo.js') }}"></script>
+    {% endif %}
+</body>
+</html>

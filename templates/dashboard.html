@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeployGuard Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="nav-bar">
+            <div class="brand">
+                <h2>DeployGuard</h2>
+                <span class="version">v{{ app_version }}</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}">CivicTrack</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <section class="card">
+            <h1>System status</h1>
+            <p class="muted">Live status from <code>/api/status</code>, <code>/health</code>, and <code>/ready</code>.</p>
+            <div id="dashHealth" class="status checking">Loading…</div>
+            <div id="dashReady" class="status checking">Loading…</div>
+            <dl id="statusDetails" class="status-list"></dl>
+        </section>
+
+        {% if demo_enabled %}
+        <section class="card demo-panel">
+            <h2>Recovery monitor</h2>
+            <div id="healthStatus" class="status checking">Checking…</div>
+            <p id="recoveryMessage" class="muted"></p>
+            <button id="failureButton" class="danger-button" disabled>Simulate application failure</button>
+        </section>
+        {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    {% if demo_enabled %}
+    <script src="{{ url_for('static', filename='deployguard-demo.js') }}"></script>
+    {% endif %}
+</body>
+</html>
