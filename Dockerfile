@@ -20,8 +20,9 @@ COPY resilience/ resilience/
 COPY templates/ templates/
 COPY static/ static/
 
-RUN useradd --create-home --uid 10001 appuser \
-    && chown -R appuser:appuser /app
+RUN mkdir -p /data \
+    && useradd --create-home --uid 10001 appuser \
+    && chown -R appuser:appuser /app /data
 
 USER appuser
 

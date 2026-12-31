@@ -10,3 +10,4 @@ selenium-tests/target/
 *.iml
 extracted-deployguard/
 *.tar
+reports/
