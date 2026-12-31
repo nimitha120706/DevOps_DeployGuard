@@ -45,7 +45,8 @@ pipeline {
         SONAR_PROJECT = 'deployguard-civictrack'
         SONAR_SERVER_ID = 'SonarQube'
 
-        COMPOSE_URL = 'http://127.0.0.1:5000'
+        COMPOSE_URL = 'http://127.0.0.1:5002'
+        CIVICTRACK_PORT = '5002'
         K8S_NODEPORT_URL = 'http://127.0.0.1:30080'
 
         DEPLOY_IMAGE_REPO = 'civictrack'
@@ -127,7 +128,10 @@ pipeline {
 
                     curl.exe --fail --retry 30 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/
 
-                    where newman
+                    where newman >nul 2>&1
+                    if errorlevel 1 (
+                        call npm install -g newman
+                    )
                     newman run postman/DeployGuard.postman_collection.json ^
                       --env-var baseUrl=%COMPOSE_URL% ^
                       --reporters cli ^
