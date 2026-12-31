@@ -8,11 +8,13 @@ os.environ["DEMO_ENABLED"] = "true"
 
 from app import app, db  # noqa: E402
 from models import Complaint  # noqa: E402
+from resilience import state  # noqa: E402
 
 
 @pytest.fixture
 def client():
     app.config["TESTING"] = True
+    state.reset()
     with app.app_context():
         db.create_all()
         yield app.test_client()
