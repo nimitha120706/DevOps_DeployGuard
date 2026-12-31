@@ -132,7 +132,8 @@ pipeline {
                     if errorlevel 1 (
                         call npm install -g newman
                     )
-                    newman run postman/DeployGuard.postman_collection.json ^
+                    for /f "delims=" %%P in ('npm prefix -g') do set "NPM_PREFIX=%%P"
+                    call "%NPM_PREFIX%\newman.cmd" run postman/DeployGuard.postman_collection.json ^
                       --env-var baseUrl=%COMPOSE_URL% ^
                       --reporters cli ^
                       --bail
