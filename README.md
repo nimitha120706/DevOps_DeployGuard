@@ -131,7 +131,7 @@ cd selenium-tests && mvn -Dtest.baseUrl=http://127.0.0.1:5000 test
 | SonarQube server + `SonarQube` | Analysis + quality gate |
 | `SLACK_WEBHOOK_URL` | Pipeline notify (optional) |
 
-Do **not** store tokens in the repo; use Jenkins credentials and `.env` locally.
+Do **not** store tokens in the repo; use Jenkins credentials and `.env` locally. Full pipeline behavior: **`docs/JENKINS.md`** (Linux agent, credential IDs, HA parameter, Selenium URL).
 
 ## Documentation
 
