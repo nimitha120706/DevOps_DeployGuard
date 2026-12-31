@@ -2,12 +2,14 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME      = 'nimitha120706/deployguard-civictrack'
-        IMAGE_TAG       = '2.0.0'
-        BASE_URL        = 'http://127.0.0.1:5000'
-        HELM_RELEASE    = 'civictrack'
-        HELM_NAMESPACE  = 'deployguard'
-        SONAR_PROJECT   = 'deployguard-civictrack'
+        DOCKER_HUB_REPO    = 'deployguard-civictrack'
+        DOCKER_LOCAL_NAME  = 'civictrack'
+        DOCKER_IMAGE_TAG   = "${env.BUILD_NUMBER ?: '2.0.0'}"
+        HELM_RELEASE       = 'civictrack'
+        HELM_NAMESPACE     = 'deployguard'
+        SONAR_PROJECT      = 'deployguard-civictrack'
+        COMPOSE_URL        = 'http://127.0.0.1:5000'
+        K8S_NODEPORT_URL   = 'http://127.0.0.1:30080'
     }
 
     options {
@@ -34,19 +36,49 @@ pipeline {
             }
         }
 
-        stage('SonarQube analysis') {
-            when { expression { return fileExists('/opt/sonar-scanner/bin/sonar-scanner') || sh(script: 'which sonar-scanner', returnStatus: true) == 0 } }
+        stage('Docker build') {
             steps {
-                script {
-                    def scanner = sh(script: 'command -v sonar-scanner || echo /opt/sonar-scanner/bin/sonar-scanner', returnStdout: true).trim()
-                    withSonarQubeEnv('SonarQube') {
-                        sh """
-                            ${scanner} \
-                            -Dsonar.projectKey=${SONAR_PROJECT} \
-                            -Dsonar.sources=app.py,config.py,models.py,civictrack,resilience \
-                            -Dsonar.tests=tests
-                        """
-                    }
+                sh """
+                    docker build \\
+                      -t ${DOCKER_LOCAL_NAME}:${DOCKER_IMAGE_TAG} \\
+                      -t ${DOCKER_LOCAL_NAME}:latest \\
+                      .
+                """
+            }
+        }
+
+        stage('Compose up & Newman') {
+            when { expression { return sh(script: 'command -v docker && command -v newman', returnStatus: true) == 0 } }
+            steps {
+                sh '''
+                    set -e
+                    docker compose down -v || true
+                    docker compose up -d --build --wait
+                    chmod +x scripts/wait-for-health.sh
+                    scripts/wait-for-health.sh "${COMPOSE_URL}"
+                    newman run postman/DeployGuard.postman_collection.json \
+                      --env-var baseUrl="${COMPOSE_URL}" \
+                      --reporters cli,junit \
+                      --reporter-junit-export reports/newman.xml \
+                      --bail
+                '''
+            }
+            post {
+                always {
+                    sh 'docker compose down -v || true'
+                }
+            }
+        }
+
+        stage('SonarQube analysis') {
+            when { expression { return sh(script: 'command -v sonar-scanner', returnStatus: true) == 0 } }
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh """
+                        sonar-scanner \\
+                          -Dproject.settings=sonar-project.properties \\
+                          -Dsonar.projectKey=${SONAR_PROJECT}
+                    """
                 }
             }
         }
@@ -60,39 +92,18 @@ pipeline {
             }
         }
 
-        stage('Newman (Postman)') {
-            when { expression { return sh(script: 'command -v newman', returnStatus: true) == 0 } }
-            steps {
-                sh '''
-                    docker compose up -d --build
-                    sleep 15
-                    newman run postman/DeployGuard.postman_collection.json \
-                      --env-var baseUrl=http://127.0.0.1:5000 \
-                      --reporters cli,junit \
-                      --reporter-junit-export reports/newman.xml
-                '''
-            }
-            post {
-                always {
-                    sh 'docker compose down -v || true'
-                }
-            }
-        }
-
-        stage('Docker build') {
-            steps {
-                sh "docker build -t civictrack:${IMAGE_TAG} -t ${IMAGE_NAME}:${IMAGE_TAG} ."
-            }
-        }
-
         stage('Docker Hub push') {
             when { expression { return env.DOCKERHUB_CREDENTIALS != null } }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'DOCKERHUB_CREDENTIALS', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
-                    sh '''
-                        echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
-                        docker push ${IMAGE_NAME}:${IMAGE_TAG}
-                    '''
+                    sh """
+                        set -e
+                        FULL_IMAGE="\${DH_USER}/${DOCKER_HUB_REPO}:${DOCKER_IMAGE_TAG}"
+                        echo "\$DH_PASS" | docker login -u "\$DH_USER" --password-stdin
+                        docker tag ${DOCKER_LOCAL_NAME}:${DOCKER_IMAGE_TAG} "\$FULL_IMAGE"
+                        docker push "\$FULL_IMAGE"
+                        echo "\$FULL_IMAGE" > reports/docker-image.txt
+                    """
                 }
             }
         }
@@ -101,12 +112,20 @@ pipeline {
             when { expression { return sh(script: 'command -v helm && command -v kubectl', returnStatus: true) == 0 } }
             steps {
                 sh '''
-                    kubectl apply -f k8s/namespace.yaml || true
+                    set -e
+                    REPO="${DOCKER_LOCAL_NAME}"
+                    PULL_POLICY=Never
+                    if [ -f reports/docker-image.txt ]; then
+                      REPO=$(cut -d: -f1 reports/docker-image.txt)
+                      PULL_POLICY=IfNotPresent
+                    fi
+                    kubectl apply -f k8s/namespace.yaml
                     helm upgrade --install ${HELM_RELEASE} ./helm/deployguard \
                       -n ${HELM_NAMESPACE} --create-namespace \
-                      --set image.repository=civictrack \
-                      --set image.tag=${IMAGE_TAG} \
-                      --set image.pullPolicy=IfNotPresent \
+                      --set image.repository="${REPO}" \
+                      --set image.tag="${DOCKER_IMAGE_TAG}" \
+                      --set image.pullPolicy="${PULL_POLICY}" \
+                      --set replicaCount=1 \
                       --wait --timeout 5m
                 '''
             }
@@ -115,8 +134,14 @@ pipeline {
         stage('Selenium (Maven)') {
             when { expression { return sh(script: 'command -v mvn', returnStatus: true) == 0 } }
             steps {
-                dir('selenium-tests') {
-                    sh "mvn -B -Dtest.baseUrl=${BASE_URL} test"
+                script {
+                    def targetUrl = COMPOSE_URL
+                    if (sh(script: 'command -v kubectl', returnStatus: true) == 0) {
+                        targetUrl = K8S_NODEPORT_URL
+                    }
+                    dir('selenium-tests') {
+                        sh "mvn -B -Dtest.baseUrl=${targetUrl} test"
+                    }
                 }
             }
         }
@@ -124,11 +149,15 @@ pipeline {
         stage('Verify deployment') {
             steps {
                 sh '''
-                    set +e
-                    curl -fsS http://127.0.0.1:5000/health && exit 0
-                    curl -fsS http://127.0.0.1:30080/health && exit 0
-                    echo "Verify skipped — app not reachable on 5000 or 30080"
-                    exit 0
+                    set -e
+                    chmod +x scripts/wait-for-health.sh
+                    if command -v kubectl >/dev/null 2>&1; then
+                      scripts/wait-for-health.sh "${K8S_NODEPORT_URL}"
+                    else
+                      docker compose up -d --build --wait
+                      scripts/wait-for-health.sh "${COMPOSE_URL}"
+                      docker compose down -v
+                    fi
                 '''
             }
         }
@@ -137,9 +166,10 @@ pipeline {
             when { expression { return env.SLACK_WEBHOOK_URL != null } }
             steps {
                 sh '''
-                    curl -sS -X POST -H "Content-type: application/json" \
-                      --data "{\"text\":\"DeployGuard build ${BUILD_NUMBER} finished: ${BUILD_URL}\"}" \
-                      "$SLACK_WEBHOOK_URL"
+                    set -e
+                    curl -fsS -X POST -H "Content-type: application/json" \
+                      --data "{\"text\":\"DeployGuard #${BUILD_NUMBER} succeeded: ${BUILD_URL}\"}" \
+                      "${SLACK_WEBHOOK_URL}"
                 '''
             }
         }
@@ -150,7 +180,15 @@ pipeline {
             archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
         }
         failure {
-            echo 'Pipeline failed — check stage logs (Sonar/Newman/K8s require local Jenkins plugins and tools).'
+            script {
+                if (env.SLACK_WEBHOOK_URL) {
+                    sh '''
+                        curl -fsS -X POST -H "Content-type: application/json" \
+                          --data "{\"text\":\"DeployGuard #${BUILD_NUMBER} FAILED: ${BUILD_URL}\"}" \
+                          "${SLACK_WEBHOOK_URL}" || true
+                    '''
+                }
+            }
         }
     }
 }

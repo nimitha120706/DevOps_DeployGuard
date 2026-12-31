@@ -1,147 +1,219 @@
 {
   "info": {
     "name": "DeployGuard 2.0 — CivicTrack API",
-    "description": "API checks for health probes, complaints CRUD, and failure simulation.",
+    "description": "CRUD (GET/POST/PUT/DELETE), probes, and optional failure simulation.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:5000" }
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "complaintId", "value": "" }
   ],
   "item": [
     {
-      "name": "Health (liveness)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/health"
-      },
-      "event": [
+      "name": "Probes",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('status 200', () => pm.response.to.have.status(200));",
-              "pm.test('healthy', () => pm.expect(pm.response.json().status).to.eql('healthy'));"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Ready (readiness)",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/ready"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('status 200', () => pm.response.to.have.status(200));"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Resilience contract",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/resilience"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('probe contract present', () => {",
-              "  const b = pm.response.json();",
-              "  pm.expect(b.probe_contract.liveness.path).to.eql('/health');",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Create complaint",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Postman User\",\n  \"category\": \"Streetlights\",\n  \"description\": \"Light out on Main Road\"\n}"
+          "name": "GET Health (liveness)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET /health → 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status healthy', () => pm.expect(pm.response.json().status).to.eql('healthy'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         },
-        "url": "{{baseUrl}}/api/complaints"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('created', () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('complaintId', pm.response.json().id);"
-            ],
-            "type": "text/javascript"
-          }
+          "name": "GET Ready (readiness)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/ready" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET /ready → 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Resilience contract",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/resilience" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('probe paths documented', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.probe_contract.liveness.path).to.eql('/health');",
+                  "  pm.expect(b.probe_contract.readiness.path).to.eql('/ready');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "List complaints",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/complaints"
-      },
-      "event": [
+      "name": "Complaints CRUD",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('list ok', () => pm.response.to.have.status(200));"
-            ],
-            "type": "text/javascript"
-          }
+          "name": "POST Create complaint",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman User\",\n  \"category\": \"Streetlights\",\n  \"description\": \"Light out on Main Road\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('POST → 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('complaintId', String(pm.response.json().id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET List complaints",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/complaints" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET list → 200', () => pm.response.to.have.status(200));",
+                  "pm.test('contains created id', () => {",
+                  "  const id = Number(pm.collectionVariables.get('complaintId'));",
+                  "  pm.expect(pm.response.json().some(c => c.id === id)).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Complaint by id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/complaints/{{complaintId}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET by id → 200', () => pm.response.to.have.status(200));",
+                  "pm.test('category matches', () => pm.expect(pm.response.json().category).to.eql('Streetlights'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Update complaint",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('PUT → 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status updated', () => pm.expect(pm.response.json().status).to.eql('In Progress'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Complaint",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/complaints/{{complaintId}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('DELETE → 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Deleted returns 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/complaints/{{complaintId}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET missing → 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Simulate failure",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/simulate-failure"
-      },
-      "event": [
+      "name": "Failure simulation (optional)",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('failure triggered', () => pm.response.to.have.status(202));"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Health after failure (503)",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/health"
-      },
-      "event": [
+          "name": "POST Simulate failure",
+          "request": { "method": "POST", "url": "{{baseUrl}}/simulate-failure" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('POST simulate → 202', () => pm.response.to.have.status(202));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('unhealthy', () => pm.response.to.have.status(503));"
-            ],
-            "type": "text/javascript"
-          }
+          "name": "GET Health after failure (503)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET /health → 503 while failed', () => pm.response.to.have.status(503));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     }
