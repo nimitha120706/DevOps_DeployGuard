@@ -1,39 +1,20 @@
-# BREAK 1 — Nimitha finished; Member 2 starts here
+# BREAK 1 — Nimitha (self-healing layer) done → Member 2 starts
 
-## What is on `main` now
+## On `main` after Nimitha
 
-- CivicTrack Flask application (persistence, REST API, UI, pytest)
-- `docs/TEAM_DIVISION.md` (team split)
+- **Main DevOps theme:** failure detection, `/health` & `/ready`, `/api/resilience`, simulate-failure, recovery UI
+- CivicTrack demo workload (complaints) to exercise persistence during pod restart
+- See `docs/nimitha/TOPIC_FAILURE_DETECTION_AND_SELF_HEALING.md` for viva script
 
-## What is NOT on `main` yet (Member 2)
+## Member 2 topic
 
-- `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example`
-
-## Member 2 — before you commit
+**Containerization & reproducible runtime artifacts** — Docker only.
 
 ```bat
-cd <repo>
 git pull origin main
-git config user.name "YOUR FULL NAME"
-git config user.email "your.college.email@bmsce.edu.in"
+git config user.name "Member 2 Name"
+git config user.email "member2@bmsce.edu.in"
+git stash pop
 ```
 
-If files are missing locally, ask Nimitha for the stash or the project ZIP, then copy only **your** paths from `docs/TEAM_DIVISION.md`.
-
-## Member 2 — suggested commits
-
-1. `build: add Dockerfile and dockerignore for CivicTrack`
-2. `chore: add docker-compose with PostgreSQL for local dev`
-3. `docs: add .env.example for secrets and CI variables`
-
-```bat
-git add Dockerfile .dockerignore docker-compose.yml .env.example
-git commit -m "build: add Dockerfile and docker-compose for CivicTrack"
-git push origin main
-```
-
-## STOP
-
-Do **not** commit `helm/`, `Jenkinsfile`, or `postman/` — those belong to Members 3 and 4.
-
-When push succeeds, create `docs/HANDOFF_BREAK_2.md` or tell Member 3 to read `docs/TEAM_DIVISION.md`.
+Commit: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example` — then **STOP** (BREAK 2).
