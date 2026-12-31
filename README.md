@@ -16,6 +16,57 @@ flowchart LR
   Jenkins --> Tests[pytest / Newman / Selenium]
 ```
 
+### Self-healing workflow
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant App as CivicTrack
+  participant K as Kubernetes
+  participant DB as Database
+  U->>App: POST /simulate-failure
+  App->>App: Liveness /health → 503
+  K->>App: Liveness fails → kill pod
+  K->>App: Start new pod
+  App->>DB: Read complaints (persisted)
+  App->>K: /health → 200
+  U->>App: UI records recovery seconds
+```
+
+### CI/CD pipeline
+
+```mermaid
+flowchart TD
+  A[Git checkout] --> B[pytest]
+  B --> C[Docker build]
+  C --> D[Compose up + Newman]
+  D --> E[SonarQube]
+  E --> F[Docker Hub push]
+  F --> G[Helm deploy]
+  G --> H[Selenium]
+  H --> I[Health verify]
+  I --> J[Slack notify]
+```
+
+Shared image names: `ci/defaults.env` (`DOCKER_HUB_REPO`, `DOCKER_LOCAL_NAME`). Jenkins writes `reports/docker-image.txt` so Helm pulls the **same** repository that was pushed.
+
+## Setup guide (before accounts)
+
+1. **Code** — clone repo; copy `.env.example` → `.env` (no real secrets in Git).  
+2. **Local run** — `docker compose up --build` OR `scripts/Start-DeployGuard.ps1` (K8s).  
+3. **Tests** — `pytest`, Newman, Maven Selenium (see `docs/TEST_RESULTS.md`).  
+4. **Later** — Docker Hub, Jenkins, SonarQube, Slack webhook, college K8s (see `docs/CHECKLIST.md`).
+
+### HA / multi-replica (Kubernetes)
+
+SQLite uses one replica. For **two replicas**, use PostgreSQL:
+
+```powershell
+.\scripts\Start-DeployGuard.ps1 -HaProfile
+```
+
+Equivalent: `helm upgrade --install civictrack ./helm/deployguard -f helm/deployguard/values-ha.yaml ...`
+
 ## Quick start
 
 ### Docker Compose (local)
@@ -72,9 +123,15 @@ cd selenium-tests && mvn -Dtest.baseUrl=http://127.0.0.1:5000 test
 
 ## CI/CD
 
-`Jenkinsfile` defines stages: checkout → pytest → SonarQube → Newman → docker build/push → Helm → Selenium → verify → Slack. Stages **skip automatically** when tools/credentials are absent on the agent (honest for lab laptops vs college Jenkins).
+`Jenkinsfile` stages: checkout → pytest → docker build → compose + **Newman** → Sonar → Docker Hub push → Helm → Selenium → **wait-for-health** verify → Slack. Newman/pytest/verify **fail the build** on error. Sonar/Newman/K8s stages skip when tools/credentials are missing.
 
-Configure Jenkins credentials: `DOCKERHUB_CREDENTIALS`, Sonar `SonarQube`, optional `SLACK_WEBHOOK_URL`.
+| Jenkins credential / env | Purpose |
+|--------------------------|---------|
+| `DOCKERHUB_CREDENTIALS` | Push `{user}/deployguard-civictrack:tag` |
+| SonarQube server + `SonarQube` | Analysis + quality gate |
+| `SLACK_WEBHOOK_URL` | Pipeline notify (optional) |
+
+Do **not** store tokens in the repo; use Jenkins credentials and `.env` locally.
 
 ## Documentation
 

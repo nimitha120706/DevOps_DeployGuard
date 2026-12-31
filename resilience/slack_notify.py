@@ -1,9 +1,12 @@
 """Optional Slack incoming-webhook notifications for resilience events (syllabus: Slack)."""
 
 import json
+import logging
 import os
 import urllib.error
 import urllib.request
+
+_logger = logging.getLogger(__name__)
 
 
 def notify_slack(text: str, *, username: str = "DeployGuard") -> bool:
@@ -13,6 +16,7 @@ def notify_slack(text: str, *, username: str = "DeployGuard") -> bool:
     """
     webhook = os.getenv("SLACK_WEBHOOK_URL", "").strip()
     if not webhook:
+        _logger.debug("Slack skipped: SLACK_WEBHOOK_URL not set")
         return False
 
     channel = os.getenv("SLACK_CHANNEL", "").strip()
@@ -29,8 +33,15 @@ def notify_slack(text: str, *, username: str = "DeployGuard") -> bool:
     )
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
-            return 200 <= response.status < 300
-    except (urllib.error.URLError, TimeoutError):
+            ok = 200 <= response.status < 300
+            if not ok:
+                _logger.warning("Slack webhook returned HTTP %s", response.status)
+            return ok
+    except urllib.error.HTTPError as exc:
+        _logger.warning("Slack HTTP error: %s", exc.code)
+        return False
+    except (urllib.error.URLError, TimeoutError) as exc:
+        _logger.warning("Slack delivery failed: %s", type(exc).__name__)
         return False
 
 
