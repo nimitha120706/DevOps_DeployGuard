@@ -130,8 +130,7 @@ pipeline {
                     where newman
                     newman run postman/DeployGuard.postman_collection.json ^
                       --env-var baseUrl=%COMPOSE_URL% ^
-                      --reporters cli,junit ^
-                      --reporter-junit-export reports/newman.xml ^
+                      --reporters cli ^
                       --bail
                 '''
             }
