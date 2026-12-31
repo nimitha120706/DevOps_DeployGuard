@@ -40,6 +40,11 @@ env:
   # SQLite on PVC for persistence across pod restarts (Compose uses PostgreSQL)
   DATABASE_URL: "sqlite:////data/civictrack.db"
 
+# One worker so /health and /ready share the in-process failure flag.
+# Two workers can return 200 on one process and 503 on the other, which
+# delays kubelet restarts during the self-healing demo.
+gunicornWorkers: 1
+
 persistence:
   enabled: true
   storageClass: ""

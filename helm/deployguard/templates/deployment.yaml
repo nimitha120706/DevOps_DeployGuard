@@ -29,6 +29,13 @@ spec:
         - name: civictrack
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - gunicorn
+            - --bind
+            - 0.0.0.0:5000
+            - --workers
+            - {{ .Values.gunicornWorkers | quote }}
+            - app:app
           ports:
             - name: http
               containerPort: 5000
