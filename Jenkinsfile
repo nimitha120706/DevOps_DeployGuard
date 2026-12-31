@@ -136,6 +136,8 @@ pipeline {
                       --env-var baseUrl=%COMPOSE_URL% ^
                       --reporters cli ^
                       --bail
+
+                    docker compose exec -T civictrack rm -f /tmp/deployguard-failure-state.json
                 '''
             }
         }
