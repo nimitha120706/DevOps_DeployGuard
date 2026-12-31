@@ -4,10 +4,10 @@ Push **only your section**, then stop at your **BREAK**. Next member: `git pull`
 
 | # | Owner | **DevOps topic (for report & viva)** | Paths |
 |---|--------|--------------------------------------|-------|
-| **1** | **Nimitha Mahesh** | **Automated failure detection, health-probe contract & self-healing application layer** *(main project theme)* | `resilience/`, `static/deployguard-demo.js`, `static/dashboard.js`, resilience parts of `templates/`, `tests/test_resilience.py`, `docs/nimitha/`, `civictrack/` + `models.py` + shared `app.py` *(demo workload)* |
+| **1** | **Nimitha Mahesh** | **Failure detection, self-healing application layer & Slack resilience alerts** *(main theme + **Slack**)* | `resilience/` *(incl. `slack_notify.py`)*, `.env.example` *(Slack vars)*, `static/deployguard-demo.js`, `static/dashboard.js`, `tests/test_resilience.py`, `docs/nimitha/`, `civictrack/` + `models.py` + `app.py` |
 | **2** | _Name_ | **Containerization & reproducible runtime artifacts** | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example` |
 | **3** | _Name_ | **Kubernetes orchestration, probes & rolling recovery** | `helm/deployguard/`, `k8s/`, `scripts/` |
-| **4** | _Name_ | **CI/CD pipeline, quality gates & automated verification** | `Jenkinsfile`, `sonar-project.properties`, `postman/`, `selenium-tests/`, `tests/test_app.py`, `README.md`, remaining `docs/` |
+| **4** | _Name_ | **CI/CD pipeline, quality gates & automated verification** *(no Slack — owned by Member 1)* | `Jenkinsfile`, `sonar-project.properties`, `postman/`, `selenium-tests/`, `tests/test_app.py`, `README.md`, remaining `docs/` |
 
 ## Focus for faculty
 

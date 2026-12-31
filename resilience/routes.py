@@ -2,6 +2,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from models import Complaint, db
 from resilience import state
+from resilience.slack_notify import notify_simulated_failure
 
 resilience_bp = Blueprint("resilience", __name__)
 
@@ -110,10 +111,13 @@ def simulate_failure():
     if not current_app.config["DEMO_ENABLED"]:
         return jsonify({"message": "Failure simulation is disabled"}), 403
     triggered = state.trigger_simulated_failure()
+    triggered_iso = triggered.isoformat()
+    slack_sent = notify_simulated_failure(triggered_iso)
     return jsonify(
         {
             "status": "failure_triggered",
             "message": "Liveness checks will fail until Kubernetes restarts this container",
-            "failure_triggered_at": triggered.isoformat(),
+            "failure_triggered_at": triggered_iso,
+            "slack_notification_sent": slack_sent,
         }
     ), 202

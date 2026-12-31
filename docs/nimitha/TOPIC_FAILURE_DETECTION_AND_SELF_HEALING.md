@@ -50,5 +50,6 @@ curl -s http://localhost:5000/health   # expect 503 until pod restarts on K8s
 
 - **Kubernetes** — consumes your health endpoints (configured by Member 3)
 - **Docker** — packages your process (Member 2)
-- **Postman** — can assert `/api/resilience` and `/health` (Member 4 collection)
-- **Git** — your commit history on `resilience/` and tests
+- **Slack** — **you own this:** Incoming Webhook alert on `POST /simulate-failure` (`resilience/slack_notify.py`, see `docs/nimitha/SLACK_SETUP.md`)
+- **Git / GitHub** — your commit history on `resilience/` and tests
+- **Postman** — can assert `/health` and failure response (collection from Member 4)

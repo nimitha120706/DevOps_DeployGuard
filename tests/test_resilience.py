@@ -35,8 +35,10 @@ def test_liveness_and_readiness_separate(client):
 
 
 def test_simulate_failure_breaks_liveness_only_until_restart(client):
-    assert client.post("/simulate-failure").status_code == 202
+    response = client.post("/simulate-failure")
+    assert response.status_code == 202
+    body = response.get_json()
+    assert body["slack_notification_sent"] is False  # no webhook in test env
     assert client.get("/health").status_code == 503
     assert client.get("/ready").status_code == 503
-    # /api/resilience still documents contract during outage
     assert client.get("/api/resilience").status_code == 200
