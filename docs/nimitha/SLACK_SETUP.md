@@ -31,6 +31,16 @@ When an examiner triggers **Simulate application failure**, CivicTrack calls `PO
 
 Response JSON includes `"slack_notification_sent": true` when delivery succeeds.
 
+## Automated setup
+
+| What | How |
+|------|-----|
+| Channel ID | Edit **`ci/defaults.env`** only (`SLACK_CHANNEL=C0D1CTAV0SW`) — Jenkins loads it after checkout |
+| Jenkins pipeline alerts | Credential **`slack-token`** (Slack plugin); channel from `defaults.env` |
+| Jenkins app alerts | Credential **`SLACK_WEBHOOK_URL`** — pipeline writes `.env.ci` before `docker compose` |
+| GitHub Actions | Repo secret **`SLACK_WEBHOOK_URL`** → posts on every `main` push (workflow `.github/workflows/ci.yml`) |
+| Local test | `.\scripts\Test-SlackNotify.ps1` or `SLACK_WEBHOOK_URL=... python scripts/test_slack.py` |
+
 ## Viva line
 
 *"Slack gives operators immediate visibility when the app enters a failed state, before Kubernetes finishes the automated restart."*

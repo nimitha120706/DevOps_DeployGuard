@@ -1,0 +1,50 @@
+name: DeployGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: pytest
+        run: python -m pytest tests/ -v --junitxml=reports/junit-pytest.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-pytest
+          path: reports/junit-pytest.xml
+
+  slack-notify:
+    needs: test
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post CI result to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_CHANNEL: C0D1CTAV0SW
+          RESULT: ${{ needs.test.result }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "SLACK_WEBHOOK_URL secret not set — skip"
+            exit 0
+          fi
+          if [ "$RESULT" = "success" ]; then COLOR="#36a64f"; MSG="✅ GitHub Actions passed"; else COLOR="#ff0000"; MSG="❌ GitHub Actions failed ($RESULT)"; fi
+          curl -fsS -X POST "$SLACK_WEBHOOK_URL" \
+            -H 'Content-Type: application/json' \
+            -d "{\"channel\":\"$SLACK_CHANNEL\",\"username\":\"DeployGuard\",\"attachments\":[{\"color\":\"$COLOR\",\"text\":\"$MSG on \`${{ github.repository }}\` commit \`${{ github.sha }}\`\"}]}"

@@ -63,7 +63,29 @@ pipeline {
 
     stages {
 
-        // Stage 1: Start notification
+        stage('Checkout') {
+            steps {
+                checkout scm
+                script {
+                    if (fileExists('ci/defaults.env')) {
+                        readFile('ci/defaults.env').split('\n').each { line ->
+                            def trimmed = line.trim()
+                            if (trimmed && !trimmed.startsWith('#') && trimmed.contains('=')) {
+                                def parts = trimmed.split('=', 2)
+                                if (parts[0].trim() == 'SLACK_CHANNEL') {
+                                    env.SLACK_CHANNEL = parts[1].trim()
+                                }
+                            }
+                        }
+                    }
+                    echo "Slack channel (from ci/defaults.env): ${env.SLACK_CHANNEL}"
+                    if (fileExists('ci/defaults.env')) {
+                        writeFile file: '.env.ci', text: readFile('ci/defaults.env')
+                    }
+                }
+            }
+        }
+
         stage('Start Notification') {
             steps {
                 script {
@@ -77,14 +99,6 @@ pipeline {
                         echo "Slack notification failed: ${err}"
                     }
                 }
-            }
-        }
-
-        // Stage 2: Checkout source code
-        stage('Checkout') {
-            steps {
-                checkout scm
-                echo 'Source code downloaded successfully.'
             }
         }
 
@@ -121,9 +135,22 @@ pipeline {
         // Stage 6: Docker Compose and Newman API tests
         stage('Compose Up & Newman') {
             steps {
+                script {
+                    def baseEnv = fileExists('ci/defaults.env') ? readFile('ci/defaults.env').trim() + '\n' : ''
+                    try {
+                        withCredentials([
+                            string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')
+                        ]) {
+                            writeFile file: '.env.ci', text: baseEnv + "SLACK_WEBHOOK_URL=${env.SLACK_WEBHOOK_URL}\n"
+                        }
+                    } catch (ignored) {
+                        writeFile file: '.env.ci', text: baseEnv
+                        echo 'SLACK_WEBHOOK_URL credential not set — simulate-failure will not post to Slack'
+                    }
+                }
                 bat '''
-                    docker compose -f docker-compose.yml -f docker-compose.jenkins.yml down
-                    docker compose -f docker-compose.yml -f docker-compose.jenkins.yml up -d --build --wait
+                    docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
+                    docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d --build --wait
 
                     curl.exe --fail --retry 30 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/health
 
@@ -254,7 +281,7 @@ pipeline {
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
                     bat '''
-                        docker compose -f docker-compose.yml -f docker-compose.jenkins.yml up -d --wait
+                        docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d --wait
                         curl.exe --fail --retry 20 --retry-delay 2 %COMPOSE_URL%/health
                     '''
                     script {
@@ -321,7 +348,7 @@ pipeline {
                 bat(
                     returnStatus: true,
                     script: '''
-                        docker compose -f docker-compose.yml -f docker-compose.jenkins.yml down
+                        docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
                     '''
                 )
             }

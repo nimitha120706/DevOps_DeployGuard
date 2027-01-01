@@ -24,7 +24,7 @@ Pipeline **parameters** let you override credential ids without editing the Jenk
 
 ## Application availability for Selenium
 
-1. Newman runs against Compose on port **5000** (Compose left running).  
+1. Newman runs against Compose on host port **5002** (`docker-compose.jenkins.yml`).  
 2. **Helm deploy** (if available) exposes NodePort **30080**.  
 3. `scripts/resolve-e2e-url.sh` picks K8s if healthy, else Compose; starts Compose if nothing is up.  
 4. **`post { always }`** runs `docker compose down -v`.
