@@ -289,7 +289,7 @@ pipeline {
                     script {
                         def mvnBat = '''
                             cd selenium-tests
-                            mvn -B ^
+                            C:/Maven/apache-maven-3.10.0/bin/mvn.cmd -B ^
                               -Dtest.baseUrl=%COMPOSE_URL% ^
                               -Dtest.login.user=%TEST_LOGIN_USER% ^
                               -Dtest.login.password=%TEST_LOGIN_PASSWORD% ^
@@ -307,7 +307,7 @@ pipeline {
                             echo "CIVICTRACK_DEMO_LOGIN not set — using demo defaults from .env.example"
                             bat '''
                                 cd selenium-tests
-                                mvn -B ^
+                                C:/Maven/apache-maven-3.10.0/bin/mvn.cmd -B ^
                                   -Dtest.baseUrl=%COMPOSE_URL% ^
                                   -Dtest.login.user=civictrack-demo ^
                                   -Dtest.login.password=DeployGuard@2025 ^
