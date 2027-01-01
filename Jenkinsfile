@@ -72,15 +72,24 @@ pipeline {
                             def trimmed = line.trim()
                             if (trimmed && !trimmed.startsWith('#') && trimmed.contains('=')) {
                                 def parts = trimmed.split('=', 2)
-                                if (parts[0].trim() == 'SLACK_CHANNEL') {
-                                    env.SLACK_CHANNEL = parts[1].trim()
+                                def key = parts[0].trim()
+                                def val = parts[1].trim()
+                                if (key == 'SLACK_CHANNEL') {
+                                    env.SLACK_CHANNEL = val
+                                }
+                                if (key == 'SLACK_WEBHOOK_URL') {
+                                    env.SLACK_WEBHOOK_URL = val
                                 }
                             }
                         }
                     }
                     echo "Slack channel (from ci/defaults.env): ${env.SLACK_CHANNEL}"
-                    if (fileExists('ci/defaults.env')) {
-                        writeFile file: '.env.ci', text: readFile('ci/defaults.env')
+                    def envCi = fileExists('ci/defaults.env') ? readFile('ci/defaults.env').trim() : ''
+                    if (fileExists('ci/defaults.env.local')) {
+                        envCi += '\n' + readFile('ci/defaults.env.local').trim()
+                    }
+                    if (envCi) {
+                        writeFile file: '.env.ci', text: envCi + '\n'
                     }
                 }
             }
@@ -89,14 +98,10 @@ pipeline {
         stage('Start Notification') {
             steps {
                 script {
-                    try {
-                        slackSend(
-                            channel: env.SLACK_CHANNEL,
-                            color: '#439FE0',
-                            message: "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
-                        )
-                    } catch (err) {
-                        echo "Slack notification failed: ${err}"
+                    def msg = "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
+                    writeFile file: 'reports/slack-body.txt', text: msg
+                    catchError(buildResult: null, stageResult: null) {
+                        bat 'python scripts/slack-post.py #439FE0 @reports/slack-body.txt'
                     }
                 }
             }
@@ -136,16 +141,8 @@ pipeline {
         stage('Compose Up & Newman') {
             steps {
                 script {
-                    def baseEnv = fileExists('ci/defaults.env') ? readFile('ci/defaults.env').trim() + '\n' : ''
-                    try {
-                        withCredentials([
-                            string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')
-                        ]) {
-                            writeFile file: '.env.ci', text: baseEnv + "SLACK_WEBHOOK_URL=${env.SLACK_WEBHOOK_URL}\n"
-                        }
-                    } catch (ignored) {
-                        writeFile file: '.env.ci', text: baseEnv
-                        echo 'SLACK_WEBHOOK_URL credential not set — simulate-failure will not post to Slack'
+                    if (fileExists('ci/defaults.env')) {
+                        writeFile file: '.env.ci', text: readFile('ci/defaults.env')
                     }
                 }
                 bat '''
@@ -356,42 +353,30 @@ pipeline {
 
         success {
             script {
-                try {
-                    slackSend(
-                        channel: env.SLACK_CHANNEL,
-                        color: 'good',
-                        message: "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
-                    )
-                } catch (err) {
-                    echo "Slack notification failed: ${err}"
+                def msg = "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
+                writeFile file: 'reports/slack-body.txt', text: msg
+                catchError(buildResult: null, stageResult: null) {
+                    bat 'python scripts/slack-post.py good @reports/slack-body.txt'
                 }
             }
         }
 
         failure {
             script {
-                try {
-                    slackSend(
-                        channel: env.SLACK_CHANNEL,
-                        color: 'danger',
-                        message: "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
-                    )
-                } catch (err) {
-                    echo "Slack notification failed: ${err}"
+                def msg = "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
+                writeFile file: 'reports/slack-body.txt', text: msg
+                catchError(buildResult: null, stageResult: null) {
+                    bat 'python scripts/slack-post.py danger @reports/slack-body.txt'
                 }
             }
         }
 
         unstable {
             script {
-                try {
-                    slackSend(
-                        channel: env.SLACK_CHANNEL,
-                        color: 'warning',
-                        message: "⚠️ *UNSTABLE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] finished with warnings or test failures.\n<${env.BUILD_URL}|View Build>"
-                    )
-                } catch (err) {
-                    echo "Slack notification failed: ${err}"
+                def msg = "⚠️ *UNSTABLE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] finished with warnings or test failures.\n<${env.BUILD_URL}|View Build>"
+                writeFile file: 'reports/slack-body.txt', text: msg
+                catchError(buildResult: null, stageResult: null) {
+                    bat 'python scripts/slack-post.py warning @reports/slack-body.txt'
                 }
             }
         }

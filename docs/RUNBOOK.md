@@ -40,19 +40,20 @@ Credentials (when ready):
 
 Ensure `templates/landing.html` exists (route `/` requires it). Pull latest `main`.
 
-## 4. One-time Slack automation (then it runs itself)
+## 4. Slack (class demo — 30 seconds)
 
-1. **GitHub** → repo **Settings → Secrets → Actions** → add `SLACK_WEBHOOK_URL` (incoming webhook).
-2. **Jenkins** → **Credentials** → add secret text `SLACK_WEBHOOK_URL` (same URL) and `slack-token` (Slack bot for `slackSend`).
-3. Invite the Slack app to channel **`C0D1CTAV0SW`**.
-4. Change channel later: edit **`ci/defaults.env`** only (`SLACK_CHANNEL=...`).
+GitHub blocks committing webhooks. On **each laptop / Jenkins agent**, run **once**:
 
-After that:
+```powershell
+$env:SLACK_WEBHOOK_URL = "paste your hooks.slack.com URL here"
+powershell -ExecutionPolicy Bypass -File scripts/setup-class-env.ps1
+```
 
-- Every **Jenkins** build posts start/success/fail to `SLACK_CHANNEL`.
-- **Compose in Jenkins** gets webhook via `.env.ci` — simulate-failure can alert Slack during Newman.
-- Every **push to `main`** runs GitHub Actions pytest + Slack notify (if secret set).
-- Local test: `.\scripts\Test-SlackNotify.ps1`
+Creates gitignored `.env` + `ci/defaults.env.local`. Channel ID stays **`C0D1CTAV0SW`** in `ci/defaults.env`.
+
+- **Jenkins:** start/success/fail → `scripts/slack-post.py` (no Slack plugin).
+- **Docker:** `docker compose up` reads `.env`.
+- **Test:** `python scripts/slack-post.py good "hello"`
 
 ## 5. Kubernetes (PSP laptop)
 

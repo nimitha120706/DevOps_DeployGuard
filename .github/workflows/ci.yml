@@ -34,17 +34,15 @@ jobs:
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Post CI result to Slack
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_CHANNEL: C0D1CTAV0SW
           RESULT: ${{ needs.test.result }}
         run: |
-          if [ -z "$SLACK_WEBHOOK_URL" ]; then
-            echo "SLACK_WEBHOOK_URL secret not set — skip"
-            exit 0
-          fi
-          if [ "$RESULT" = "success" ]; then COLOR="#36a64f"; MSG="✅ GitHub Actions passed"; else COLOR="#ff0000"; MSG="❌ GitHub Actions failed ($RESULT)"; fi
-          curl -fsS -X POST "$SLACK_WEBHOOK_URL" \
-            -H 'Content-Type: application/json' \
-            -d "{\"channel\":\"$SLACK_CHANNEL\",\"username\":\"DeployGuard\",\"attachments\":[{\"color\":\"$COLOR\",\"text\":\"$MSG on \`${{ github.repository }}\` commit \`${{ github.sha }}\`\"}]}"
+          set -a
+          source ci/defaults.env
+          set +a
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then exit 0; fi
+          if [ "$RESULT" = "success" ]; then COLOR=good; MSG="✅ GitHub Actions passed"; else COLOR=danger; MSG="❌ GitHub Actions failed ($RESULT)"; fi
+          python scripts/slack-post.py "$COLOR" "${MSG} on \`${{ github.repository }}\`"

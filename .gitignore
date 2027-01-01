@@ -1,5 +1,6 @@
 .env
 .env.ci
+ci/defaults.env.local
 data/
 __pycache__/
 *.pyc
