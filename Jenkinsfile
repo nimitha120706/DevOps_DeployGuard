@@ -53,6 +53,10 @@ pipeline {
 
         // Slack channel ID (Slack Notifications plugin + webhook override)
         SLACK_CHANNEL = 'C0D1CTAV0SW'
+
+        // Windows paths as forward slashes (backslashes break Groovy Jenkinsfile parsing)
+        KUBECONFIG_PATH = 'C:/Users/nimit/.kube/config'
+        HELM_EXE = 'C:/Users/Public/helm.exe'
     }
 
     options {
@@ -241,7 +245,7 @@ pipeline {
 
             steps {
                 bat '''
-                    kubectl --kubeconfig=C:\Users\nimit\.kube\config apply -f k8s/namespace.yaml
+                    kubectl --kubeconfig=%KUBECONFIG_PATH% apply -f k8s/namespace.yaml
                 '''
 
                 script {
@@ -254,8 +258,8 @@ pipeline {
                         : 'Never'
 
                     bat """
-                        "C:\\Users\\Public\\helm.exe" upgrade --install %HELM_RELEASE% helm/deployguard ^
-                          --kubeconfig C:\Users\nimit\.kube\config ^
+                        "%HELM_EXE%" upgrade --install %HELM_RELEASE% helm/deployguard ^
+                          --kubeconfig %KUBECONFIG_PATH% ^
                           -n %HELM_NAMESPACE% --create-namespace ^
                           ${valuesArgument} ^
                           --set image.repository=${env.DEPLOY_IMAGE_REPO} ^

@@ -41,8 +41,9 @@ jobs:
           RESULT: ${{ needs.test.result }}
         run: |
           set -a
-          source ci/defaults.env
+          # Strip CRLF so `source` works on Linux runners
+          tr -d '\r' < ci/defaults.env > /tmp/defaults.env && source /tmp/defaults.env
           set +a
-          if [ -z "$SLACK_WEBHOOK_URL" ]; then exit 0; fi
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "No SLACK_WEBHOOK_URL — skip"; exit 0; fi
           if [ "$RESULT" = "success" ]; then COLOR=good; MSG="✅ GitHub Actions passed"; else COLOR=danger; MSG="❌ GitHub Actions failed ($RESULT)"; fi
           python scripts/slack-post.py "$COLOR" "${MSG} on \`${{ github.repository }}\`"
