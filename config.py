@@ -17,4 +17,4 @@ class Config:
     APP_VERSION = os.getenv("APP_VERSION", "2.0.0")
     # Dashboard login (Selenium / faculty demo — override in .env, never commit real passwords)
     DEMO_LOGIN_USER = os.getenv("DEMO_LOGIN_USER", "civictrack-demo")
-    DEMO_LOGIN_PASSWORD = os.getenv("DEMO_LOGIN_PASSWORD", "DeployGuard@2026")
+    DEMO_LOGIN_PASSWORD = os.getenv("DEMO_LOGIN_PASSWORD", "DeployGuard@2025")
