@@ -137,7 +137,8 @@ pipeline {
                       --reporters cli ^
                       --bail
 
-                    docker compose exec -T civictrack rm -f /tmp/deployguard-failure-state.json
+                    docker compose rm -sf civictrack
+                    docker compose up -d --wait civictrack
                 '''
             }
         }
