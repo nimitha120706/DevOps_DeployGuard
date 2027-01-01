@@ -5,19 +5,19 @@ pipeline {
     parameters {
         booleanParam(
             name: 'PUSH_TO_DOCKERHUB',
-            defaultValue: false,
+            defaultValue: true,
             description: 'Push the Docker image to Docker Hub. Requires DOCKERHUB_CREDENTIALS.'
         )
 
         booleanParam(
             name: 'RUN_SONAR',
-            defaultValue: false,
+            defaultValue: true,
             description: 'Run SonarQube analysis. Requires configured SonarQube server and scanner.'
         )
 
         booleanParam(
             name: 'DEPLOY_KUBERNETES',
-            defaultValue: false,
+            defaultValue: true,
             description: 'Deploy using Helm. Requires Kubernetes, kubectl and Helm.'
         )
 
@@ -29,7 +29,7 @@ pipeline {
 
         booleanParam(
             name: 'RUN_SELENIUM',
-            defaultValue: false,
+            defaultValue: true,
             description: 'Run Selenium login tests using Maven. Requires CIVICTRACK_DEMO_LOGIN credential.'
         )
     }
@@ -42,8 +42,8 @@ pipeline {
         HELM_RELEASE = 'civictrack'
         HELM_NAMESPACE = 'deployguard'
 
-        SONAR_PROJECT = 'deployguard-civictrack'
-        SONAR_SERVER_ID = 'SonarQube'
+        SONAR_PROJECT = 'nimitha120706_DevOps_DeployGuard'
+        SONAR_SERVER_ID = 'SonarCloud'
 
         COMPOSE_URL = 'http://127.0.0.1:5002'
         CIVICTRACK_PORT = '5002'
@@ -153,11 +153,12 @@ pipeline {
             steps {
                 script {
                     withSonarQubeEnv("${SONAR_SERVER_ID}") {
-                        bat '''
-                            sonar-scanner.bat ^
+                        def sonarScanner = tool 'SonarScanner'
+                        bat """
+                            "${sonarScanner}\\bin\\sonar-scanner.bat" ^
                               -Dproject.settings=sonar-project.properties ^
                               -Dsonar.projectKey=%SONAR_PROJECT%
-                        '''
+                        """
                     }
 
                     timeout(time: 5, unit: 'MINUTES') {
@@ -226,7 +227,7 @@ pipeline {
                         : 'Never'
 
                     bat """
-                        helm upgrade --install %HELM_RELEASE% helm/deployguard ^
+                        "C:\Users\Public\helm.exe" upgrade --install %HELM_RELEASE% helm/deployguard ^
                           -n %HELM_NAMESPACE% --create-namespace ^
                           ${valuesArgument} ^
                           --set image.repository=${env.DEPLOY_IMAGE_REPO} ^
@@ -271,7 +272,7 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 bat '''
-                    curl.exe --fail --retry 10 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/
+                    curl.exe --fail --retry 10 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/health
 
                     echo Deployment verification successful.
                     echo VERIFY_OK=%COMPOSE_URL% > reports/verify-url.txt
