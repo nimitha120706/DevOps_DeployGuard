@@ -40,7 +40,21 @@ Credentials (when ready):
 
 Ensure `templates/landing.html` exists (route `/` requires it). Pull latest `main`.
 
-## 4. Kubernetes (PSP laptop)
+## 4. One-time Slack automation (then it runs itself)
+
+1. **GitHub** → repo **Settings → Secrets → Actions** → add `SLACK_WEBHOOK_URL` (incoming webhook).
+2. **Jenkins** → **Credentials** → add secret text `SLACK_WEBHOOK_URL` (same URL) and `slack-token` (Slack bot for `slackSend`).
+3. Invite the Slack app to channel **`C0D1CTAV0SW`**.
+4. Change channel later: edit **`ci/defaults.env`** only (`SLACK_CHANNEL=...`).
+
+After that:
+
+- Every **Jenkins** build posts start/success/fail to `SLACK_CHANNEL`.
+- **Compose in Jenkins** gets webhook via `.env.ci` — simulate-failure can alert Slack during Newman.
+- Every **push to `main`** runs GitHub Actions pytest + Slack notify (if secret set).
+- Local test: `.\scripts\Test-SlackNotify.ps1`
+
+## 5. Kubernetes (PSP laptop)
 
 ```powershell
 .\scripts\Start-DeployGuard.ps1
