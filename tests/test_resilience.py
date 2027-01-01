@@ -3,6 +3,7 @@ import os
 import pytest
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+os.environ.pop("SLACK_WEBHOOK_URL", None)  # tests must not hit real Slack
 os.environ["DEMO_ENABLED"] = "true"
 os.environ["DEMO_STATE_FILE"] = os.path.join(
     os.path.dirname(__file__), "failure-state-test.json"
