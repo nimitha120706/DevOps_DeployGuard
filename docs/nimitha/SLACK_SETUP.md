@@ -20,7 +20,7 @@ When an examiner triggers **Simulate application failure**, CivicTrack calls `PO
 
    ```bat
    set SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
-   set SLACK_CHANNEL=#deployguard-alerts
+   set SLACK_CHANNEL=C0D1CTAV0SW
    ```
 
 4. Trigger failure from the UI or:

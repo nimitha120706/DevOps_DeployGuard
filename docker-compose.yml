@@ -32,7 +32,7 @@ services:
       APP_VERSION: ${APP_VERSION:-2.0.0-local}
       SECRET_KEY: ${SECRET_KEY:-dev-only-change-in-production}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
-      SLACK_CHANNEL: ${SLACK_CHANNEL:-#deployguard-alerts}
+      SLACK_CHANNEL: ${SLACK_CHANNEL:-C0D1CTAV0SW}
       DEMO_LOGIN_USER: ${DEMO_LOGIN_USER:-civictrack-demo}
       DEMO_LOGIN_PASSWORD: ${DEMO_LOGIN_PASSWORD:-DeployGuard@2025}
     depends_on:

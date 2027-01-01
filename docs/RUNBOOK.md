@@ -32,7 +32,8 @@ Credentials (when ready):
 |----|---------|
 | `DOCKERHUB_CREDENTIALS` | Docker Hub push |
 | `CIVICTRACK_DEMO_LOGIN` | Selenium (optional — defaults work) |
-| `slack-token` | Slack plugin |
+| `slack-token` | Slack Notifications plugin (Jenkins) |
+| Channel ID | `C0D1CTAV0SW` (`SLACK_CHANNEL` in Jenkins + `.env`) |
 | SonarCloud | Sonar scanner |
 
 ## 3. If home page is blank / 500

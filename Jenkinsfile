@@ -50,6 +50,9 @@ pipeline {
         K8S_NODEPORT_URL = 'http://127.0.0.1:30080'
 
         DEPLOY_IMAGE_REPO = 'civictrack'
+
+        // Slack channel ID (Slack Notifications plugin + webhook override)
+        SLACK_CHANNEL = 'C0D1CTAV0SW'
     }
 
     options {
@@ -66,7 +69,7 @@ pipeline {
                 script {
                     try {
                         slackSend(
-                            channel: 'devops_gsec',
+                            channel: env.SLACK_CHANNEL,
                             color: '#439FE0',
                             message: "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
                         )
@@ -328,7 +331,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'devops_gsec',
+                        channel: env.SLACK_CHANNEL,
                         color: 'good',
                         message: "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
                     )
@@ -342,7 +345,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'devops_gsec',
+                        channel: env.SLACK_CHANNEL,
                         color: 'danger',
                         message: "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
                     )
@@ -356,7 +359,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'C0D1CTAV0SW',
+                        channel: env.SLACK_CHANNEL,
                         color: 'warning',
                         message: "⚠️ *UNSTABLE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] finished with warnings or test failures.\n<${env.BUILD_URL}|View Build>"
                     )
