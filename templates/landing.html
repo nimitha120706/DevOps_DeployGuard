@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeployGuard 2.0</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="landing-page">
+    <header><nav class="nav-bar">
+        <div class="brand"><h2>DeployGuard</h2><span class="version">v{{ app_version }}</span></div>
+        <div class="nav-links">
+            <a href="{{ url_for('civictrack.civictrack_home') }}">CivicTrack</a>
+            <a href="{{ url_for('civictrack.login') }}">Login</a>
+        </div>
+    </nav></header>
+    <section class="hero landing-hero">
+        <span class="tag">BCSDOL507 DEVOPS</span>
+        <h1>CI/CD and self-healing platform</h1>
+        <p>Jenkins · Docker · Newman · Selenium · Kubernetes. CivicTrack stores complaints in PostgreSQL/SQLite.</p>
+        <a class="primary-button" href="{{ url_for('civictrack.civictrack_home') }}">Open CivicTrack</a>
+    </section>
+    <main class="landing-main">
+        <section class="card"><h2>Live status</h2>
+            <div id="liveHealth" class="status checking">Checking /health…</div>
+            <div id="liveReady" class="status checking">Checking /ready…</div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='landing.js') }}"></script>
+</body>
+</html>

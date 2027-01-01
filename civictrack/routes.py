@@ -9,7 +9,15 @@ civictrack_bp = Blueprint("civictrack", __name__)
 
 
 @civictrack_bp.route("/")
-def home():
+def landing():
+    return render_template(
+        "landing.html",
+        app_version=current_app.config["APP_VERSION"],
+    )
+
+
+@civictrack_bp.route("/civictrack")
+def civictrack_home():
     complaints = Complaint.query.order_by(Complaint.created_at.desc()).limit(50).all()
     stats = {
         "total": Complaint.query.count(),

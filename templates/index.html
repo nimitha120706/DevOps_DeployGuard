@@ -14,7 +14,8 @@
                 <span class="version">DeployGuard {{ app_version }}</span>
             </div>
             <div class="nav-links">
-                <a href="#home">Home</a>
+                <a href="{{ url_for('civictrack.landing') }}">DeployGuard</a>
+                <a href="#home">CivicTrack</a>
                 <a href="#report">Report</a>
                 <a href="#complaints">Track</a>
                 <a href="{{ url_for('civictrack.login') }}">Dashboard sign in</a>

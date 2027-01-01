@@ -1,0 +1,5 @@
+# Jenkins agent overlay — host port 5002 (see Jenkinsfile COMPOSE_URL)
+services:
+  civictrack:
+    ports:
+      - "5002:5000"

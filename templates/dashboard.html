@@ -14,7 +14,8 @@
                 <span class="version">v{{ app_version }}</span>
             </div>
             <div class="nav-links">
-                <a href="{{ url_for('civictrack.home') }}">CivicTrack</a>
+                <a href="{{ url_for('civictrack.landing') }}">DeployGuard</a>
+                <a href="{{ url_for('civictrack.civictrack_home') }}">CivicTrack</a>
                 <span class="muted">Signed in as {{ auth_user }}</span>
                 <form method="post" action="{{ url_for('civictrack.logout') }}" style="display:inline">
                     <button id="logoutButton" type="submit" class="link-button">Logout</button>

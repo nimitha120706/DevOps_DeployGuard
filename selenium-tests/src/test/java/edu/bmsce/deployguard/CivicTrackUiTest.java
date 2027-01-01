@@ -37,7 +37,7 @@ class CivicTrackUiTest {
 
     @Test
     void homePageShowsCivicTrackAndComplaintForm() {
-        driver.get(baseUrl + "/");
+        driver.get(baseUrl + "/civictrack");
         String body = driver.findElement(By.tagName("body")).getText();
         assertTrue(body.contains("CivicTrack") || body.contains("complaint"),
                 "Home page should load CivicTrack UI");

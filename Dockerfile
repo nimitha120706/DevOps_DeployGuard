@@ -31,4 +31,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS http://127.0.0.1:5000/health || exit 1
 
-CMD ["gunicorn", "--preload", "--bind", "0.0.0.0:5000", "--workers", "2", "app:app"]
+# Single worker: consistent /health during failure-demo (multi-worker can flap 200/503)
+CMD ["gunicorn", "--preload", "--bind", "0.0.0.0:5000", "--workers", "1", "app:app"]

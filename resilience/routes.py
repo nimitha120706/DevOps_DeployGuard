@@ -30,6 +30,8 @@ def block_traffic_when_failed():
         "/api/resilience",
         "/api/status",
         "/simulate-failure",
+        "/",
+        "/civictrack",
         "/login",
         "/logout",
     ):
