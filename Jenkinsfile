@@ -179,29 +179,31 @@ pipeline {
             }
 
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'DOCKERHUB_CREDENTIALS',
-                        usernameVariable: 'DH_USER',
-                        passwordVariable: 'DH_PASS'
-                    )
-                ]) {
-                    bat '''
-                        @echo off
-                        echo %DH_PASS% | docker login -u %DH_USER% --password-stdin
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'DOCKERHUB_CREDENTIALS',
+                            usernameVariable: 'DH_USER',
+                            passwordVariable: 'DH_PASS'
+                        )
+                    ]) {
+                        bat '''
+                            @echo off
+                            echo %DH_PASS% | docker login -u %DH_USER% --password-stdin
 
-                        docker tag %DOCKER_LOCAL_NAME%:%DOCKER_IMAGE_TAG% %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
+                            docker tag %DOCKER_LOCAL_NAME%:%DOCKER_IMAGE_TAG% %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
 
-                        docker push %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
+                            docker push %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
 
-                        echo %DH_USER%/%DOCKER_HUB_REPO% > reports/docker-image-repo.txt
-                    '''
-                }
+                            echo %DH_USER%/%DOCKER_HUB_REPO% > reports/docker-image-repo.txt
+                        '''
+                    }
 
-                script {
-                    env.DEPLOY_IMAGE_REPO = readFile(
-                        'reports/docker-image-repo.txt'
-                    ).trim()
+                    script {
+                        env.DEPLOY_IMAGE_REPO = readFile(
+                            'reports/docker-image-repo.txt'
+                        ).trim()
+                    }
                 }
             }
         }
