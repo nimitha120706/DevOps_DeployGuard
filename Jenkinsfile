@@ -60,13 +60,40 @@ pipeline {
 
     stages {
 
+        stage('Ensure Slack Channel') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'slack-token',
+                        variable: 'SLACK_BOT_TOKEN'
+                    )
+                ]) {
+                    bat '''
+                        if not exist reports mkdir reports
+                        curl.exe --fail --silent --show-error ^
+                          --request POST https://slack.com/api/conversations.create ^
+                          --header "Authorization: Bearer %SLACK_BOT_TOKEN%" ^
+                          --header "Content-Type: application/json" ^
+                          --data "{\"name\":\"deployguard\"}" ^
+                          --output reports/slack-channel.json
+
+                        powershell -NoProfile -Command ^
+                          "$response = Get-Content reports/slack-channel.json -Raw | ConvertFrom-Json; ^
+                           if (-not $response.ok -and $response.error -ne 'name_taken') { ^
+                             throw ('Slack channel setup failed: ' + $response.error) ^
+                           }"
+                    '''
+                }
+            }
+        }
+
         // Stage 1: Start notification
         stage('Start Notification') {
             steps {
                 script {
                     try {
                         slackSend(
-                            channel: 'devops_gsec',
+                            channel: 'deployguard',
                             color: '#439FE0',
                             message: "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
                         )
@@ -313,7 +340,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'devops_gsec',
+                        channel: 'deployguard',
                         color: 'good',
                         message: "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
                     )
@@ -327,7 +354,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'devops_gsec',
+                        channel: 'deployguard',
                         color: 'danger',
                         message: "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
                     )
