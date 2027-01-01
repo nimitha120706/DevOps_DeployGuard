@@ -218,7 +218,7 @@ pipeline {
 
             steps {
                 bat '''
-                    kubectl apply -f k8s/namespace.yaml
+                    kubectl --kubeconfig=C:\Users\nimit\.kube\config apply -f k8s/namespace.yaml
                 '''
 
                 script {
@@ -232,6 +232,7 @@ pipeline {
 
                     bat """
                         "C:\\Users\\Public\\helm.exe" upgrade --install %HELM_RELEASE% helm/deployguard ^
+                          --kubeconfig C:\Users\nimit\.kube\config ^
                           -n %HELM_NAMESPACE% --create-namespace ^
                           ${valuesArgument} ^
                           --set image.repository=${env.DEPLOY_IMAGE_REPO} ^
