@@ -137,8 +137,7 @@ pipeline {
                       --reporters cli ^
                       --bail
 
-                    docker compose rm -sf civictrack
-                    docker compose up -d --wait civictrack
+                    curl.exe --fail --request DELETE %COMPOSE_URL%/simulate-failure
                 '''
             }
         }

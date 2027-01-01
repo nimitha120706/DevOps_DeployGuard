@@ -45,3 +45,13 @@ def test_simulate_failure_breaks_liveness_only_until_restart(client):
     assert client.get("/health").status_code == 503
     assert client.get("/ready").status_code == 503
     assert client.get("/api/resilience").status_code == 200
+
+
+def test_clear_failure_restores_liveness(client):
+    client.post("/simulate-failure")
+    assert client.get("/health").status_code == 503
+
+    response = client.delete("/simulate-failure")
+
+    assert response.status_code == 200
+    assert client.get("/health").status_code == 200

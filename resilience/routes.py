@@ -108,8 +108,11 @@ def system_status():
     ), 200
 
 
-@resilience_bp.route("/simulate-failure", methods=["POST"])
+@resilience_bp.route("/simulate-failure", methods=["POST", "DELETE"])
 def simulate_failure():
+    if request.method == "DELETE":
+        state.clear_after_restart()
+        return jsonify({"status": "failure_cleared"}), 200
     if not current_app.config["DEMO_ENABLED"]:
         return jsonify({"message": "Failure simulation is disabled"}), 403
     triggered = state.trigger_simulated_failure()
