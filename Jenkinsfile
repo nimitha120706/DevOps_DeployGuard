@@ -66,7 +66,7 @@ pipeline {
                 script {
                     try {
                         slackSend(
-                            channel: 'C0D1CTAV0SW',
+                            channel: 'devops_gsec',
                             color: '#439FE0',
                             message: "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
                         )
@@ -313,7 +313,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'C0D1CTAV0SW',
+                        channel: 'devops_gsec',
                         color: 'good',
                         message: "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
                     )
@@ -327,7 +327,7 @@ pipeline {
             script {
                 try {
                     slackSend(
-                        channel: 'C0D1CTAV0SW',
+                        channel: 'devops_gsec',
                         color: 'danger',
                         message: "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
                     )
