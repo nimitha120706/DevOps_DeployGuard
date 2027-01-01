@@ -334,58 +334,68 @@ pipeline {
         }
     }
 
-    post {
+    
+post {
 
-        always {
-            script {
-                junit(
-                    testResults: 'reports/*.xml',
-                    allowEmptyResults: true
-                )
+    always {
+        script {
+            junit(
+                testResults: 'reports/*.xml',
+                allowEmptyResults: true
+            )
 
-                archiveArtifacts(
-                    artifacts: 'reports/**',
-                    allowEmptyArchive: true
-                )
+            archiveArtifacts(
+                artifacts: 'reports/**',
+                allowEmptyArchive: true
+            )
 
-                // Stop test containers without deleting their volumes.
-                bat(
-                    returnStatus: true,
-                    script: '''
-                        docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
-                    '''
-                )
-            }
+            bat(
+                returnStatus: true,
+                script: '''
+                    docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
+                '''
+            )
         }
+    }
 
-        success {
-            script {
-                def msg = "✅ *SUCCESS:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
-                writeFile file: 'reports/slack-body.txt', text: msg
-                catchError(buildResult: null, stageResult: null) {
+    success {
+        script {
+            def msg = "SUCCESS: DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] completed successfully.\n<${env.BUILD_URL}|View Build>"
+            writeFile file: 'reports/slack-body.txt', text: msg
+
+            catchError(buildResult: null, stageResult: null) {
+                withCredentials([string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')]) {
                     bat 'python scripts/slack-post.py good @reports/slack-body.txt'
                 }
             }
         }
+    }
 
-        failure {
-            script {
-                def msg = "❌ *FAILURE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
-                writeFile file: 'reports/slack-body.txt', text: msg
-                catchError(buildResult: null, stageResult: null) {
+    failure {
+        script {
+            def msg = "FAILURE: DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] failed.\n<${env.BUILD_URL}console|View Console Logs>"
+            writeFile file: 'reports/slack-body.txt', text: msg
+
+            catchError(buildResult: null, stageResult: null) {
+                withCredentials([string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')]) {
                     bat 'python scripts/slack-post.py danger @reports/slack-body.txt'
                 }
             }
         }
+    }
 
-        unstable {
-            script {
-                def msg = "⚠️ *UNSTABLE:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] finished with warnings or test failures.\n<${env.BUILD_URL}|View Build>"
-                writeFile file: 'reports/slack-body.txt', text: msg
-                catchError(buildResult: null, stageResult: null) {
+    unstable {
+        script {
+            def msg = "UNSTABLE: DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] finished with warnings or test failures.\n<${env.BUILD_URL}|View Build>"
+            writeFile file: 'reports/slack-body.txt', text: msg
+
+            catchError(buildResult: null, stageResult: null) {
+                withCredentials([string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')]) {
                     bat 'python scripts/slack-post.py warning @reports/slack-body.txt'
                 }
             }
         }
     }
 }
+
+    
