@@ -74,14 +74,10 @@ pipeline {
                           --request POST https://slack.com/api/conversations.create ^
                           --header "Authorization: Bearer %SLACK_BOT_TOKEN%" ^
                           --header "Content-Type: application/json" ^
-                          --data "{\"name\":\"deployguard\"}" ^
+                          --data "{""name"":""deployguard""}" ^
                           --output reports/slack-channel.json
 
-                        powershell -NoProfile -Command ^
-                          "$response = Get-Content reports/slack-channel.json -Raw | ConvertFrom-Json; ^
-                           if (-not $response.ok -and $response.error -ne 'name_taken') { ^
-                             throw ('Slack channel setup failed: ' + $response.error) ^
-                           }"
+                        powershell -NoProfile -Command "$response = Get-Content reports/slack-channel.json -Raw | ConvertFrom-Json; if (-not $response.ok -and $response.error -ne 'name_taken') { throw ('Slack channel setup failed: ' + $response.error) }"
                     '''
                 }
             }
