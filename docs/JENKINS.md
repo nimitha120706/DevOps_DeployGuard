@@ -10,7 +10,9 @@ The `Jenkinsfile` uses **`sh`**, `docker`, `docker compose`, `python3`, and opti
 |-------------------------|------|---------|
 | `DOCKERHUB_CREDENTIALS` | Username/password | Docker Hub login; image `username/deployguard-civictrack:BUILD_NUMBER` |
 | `SonarQube` | SonarQube server | Injects scanner env; **quality gate runs inside the same `withSonarQubeEnv` block** |
-| `SLACK_WEBHOOK_URL` | Secret text | Incoming webhook URL (not the channel name) |
+| `SLACK_WEBHOOK_URL` | Secret text | CivicTrack failure alerts (simulate-failure) |
+| `slack-token` | Secret text | Slack Notifications plugin — Jenkins build start/success/fail |
+| *(env)* `SLACK_CHANNEL` | — | Channel ID **`C0D1CTAV0SW`** (set in `Jenkinsfile` environment block) |
 
 Pipeline **parameters** let you override credential ids without editing the Jenkinsfile.
 
