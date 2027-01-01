@@ -150,8 +150,9 @@ pipeline {
                     }
                 }
                 bat '''
-                    docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
-                    docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d --build --wait
+                    docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
+                    docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d --build
+                    curl.exe --fail --retry 30 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/health
 
                     curl.exe --fail --retry 30 --retry-connrefused --retry-delay 2 %COMPOSE_URL%/health
 
@@ -282,7 +283,7 @@ pipeline {
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
                     bat '''
-                        docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d --wait
+                        docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d
                         curl.exe --fail --retry 20 --retry-delay 2 %COMPOSE_URL%/health
                     '''
                     script {
@@ -349,7 +350,7 @@ pipeline {
                 bat(
                     returnStatus: true,
                     script: '''
-                        docker compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
+                        docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml down
                     '''
                 )
             }
