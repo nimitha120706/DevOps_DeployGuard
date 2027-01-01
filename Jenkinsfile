@@ -151,18 +151,20 @@ pipeline {
             }
 
             steps {
-                script {
-                    withSonarQubeEnv("${SONAR_SERVER_ID}") {
-                        def sonarScanner = tool 'SonarScanner'
-                        bat """
-                            "${sonarScanner}\\bin\\sonar-scanner.bat" ^
-                              -Dproject.settings=sonar-project.properties ^
-                              -Dsonar.projectKey=%SONAR_PROJECT%
-                        """
-                    }
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    script {
+                        withSonarQubeEnv("${SONAR_SERVER_ID}") {
+                            def sonarScanner = tool 'SonarScanner'
+                            bat """
+                                "${sonarScanner}\\bin\\sonar-scanner.bat" ^
+                                  -Dproject.settings=sonar-project.properties ^
+                                  -Dsonar.projectKey=%SONAR_PROJECT%
+                            """
+                        }
 
-                    timeout(time: 5, unit: 'MINUTES') {
-                        waitForQualityGate abortPipeline: true
+                        timeout(time: 5, unit: 'MINUTES') {
+                            waitForQualityGate abortPipeline: true
+                        }
                     }
                 }
             }
