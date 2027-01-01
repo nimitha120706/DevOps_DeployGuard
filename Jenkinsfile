@@ -227,7 +227,7 @@ pipeline {
                         : 'Never'
 
                     bat """
-                        "C:\Users\Public\helm.exe" upgrade --install %HELM_RELEASE% helm/deployguard ^
+                        "C:\\Users\\Public\\helm.exe" upgrade --install %HELM_RELEASE% helm/deployguard ^
                           -n %HELM_NAMESPACE% --create-namespace ^
                           ${valuesArgument} ^
                           --set image.repository=${env.DEPLOY_IMAGE_REPO} ^
