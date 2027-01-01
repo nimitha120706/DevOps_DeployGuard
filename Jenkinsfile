@@ -105,7 +105,9 @@ pipeline {
                     def msg = "🚀 *STARTED:* DeployGuard 2.0 Job `${env.JOB_NAME}` [#${env.BUILD_NUMBER}] has started.\n<${env.BUILD_URL}|View Build>"
                     writeFile file: 'reports/slack-body.txt', text: msg
                     catchError(buildResult: null, stageResult: null) {
-                        bat 'python scripts/slack-post.py #439FE0 @reports/slack-body.txt'
+                       withCredentials([string(credentialsId: 'SLACK_WEBHOOK_URL', variable: 'SLACK_WEBHOOK_URL')]) {
+    bat 'python scripts/slack-post.py #439FE0 @reports/slack-body.txt'
+}
                     }
                 }
             }
