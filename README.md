@@ -1,5 +1,7 @@
 # DeployGuard 2.0
 
+**Start here:** [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — local URLs, Jenkins port **5002**, credentials.
+
 **Intelligent application resilience** lab platform (BCSDOL507 DevOps) using **CivicTrack** — a citizen complaint demo app — to exercise failure detection, self-healing, containers, Kubernetes, and CI/CD.
 
 ## Architecture (high level)
