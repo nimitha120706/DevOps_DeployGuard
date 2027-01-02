@@ -71,7 +71,7 @@ class CivicTrackUiTest {
 
     @Test
     void homePageShowsCivicTrackAndComplaintForm() {
-        driver.get(baseUrl + "/civictrack");
+        driver.get(baseUrl + "/");
 
         String body = driver.findElement(By.tagName("body")).getText();
 
