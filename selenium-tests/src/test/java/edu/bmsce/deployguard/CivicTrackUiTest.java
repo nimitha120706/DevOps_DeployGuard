@@ -59,7 +59,7 @@ class CivicTrackUiTest {
     void tearDown() {
         if (driver != null) {
             try {
-                pause(5);
+                pause(2);
             } finally {
                 driver.quit();
             }
@@ -68,32 +68,32 @@ class CivicTrackUiTest {
 
     private void login() {
         driver.get(baseUrl + "/login");
-        pause(3);
+        pause(1);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("loginButton")
         ));
 
         driver.findElement(By.id("username")).sendKeys(validUser);
-        pause(2);
+        pause(1);
 
         driver.findElement(By.id("password")).sendKeys(validPass);
-        pause(2);
+        pause(1);
 
         driver.findElement(By.id("loginButton")).click();
-        pause(3);
+        pause(2);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("dashboardMain")
         ));
 
-        pause(5);
+        pause(2);
     }
 
     @Test
     void homePageShowsCivicTrackAndComplaintForm() {
         driver.get(baseUrl + "/");
-        pause(5);
+        pause(2);
 
         String body = driver.findElement(By.tagName("body")).getText();
 
@@ -102,7 +102,7 @@ class CivicTrackUiTest {
                 "Home page should load CivicTrack UI"
         );
 
-        pause(8);
+        pause(3);
     }
 
     @Test
@@ -115,14 +115,14 @@ class CivicTrackUiTest {
                 )
         );
 
-        pause(5);
+        pause(2);
 
         assertTrue(
                 dashboardTitle.getText().contains("System status"),
                 "Dashboard should display System status"
         );
 
-        pause(5);
+        pause(2);
 
         String pageSource = driver.getPageSource().toLowerCase();
 
@@ -131,6 +131,6 @@ class CivicTrackUiTest {
                 "Dashboard should reference health/status"
         );
 
-        pause(10);
+        pause(3);
     }
 }
