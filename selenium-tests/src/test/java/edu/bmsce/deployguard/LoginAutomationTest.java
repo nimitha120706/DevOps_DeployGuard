@@ -1,3 +1,4 @@
+```java
 package edu.bmsce.deployguard;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
@@ -14,13 +15,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Faculty demo: Chrome opens login, submits credentials, validates dashboard and errors.
- * Credentials match DEMO_LOGIN_USER / DEMO_LOGIN_PASSWORD (Maven -Dtest.login.*).
- */
 class LoginAutomationTest {
 
     private WebDriver driver;
@@ -29,18 +25,43 @@ class LoginAutomationTest {
     private String validUser;
     private String validPass;
 
+    private final By loginButton = By.id("loginButton");
+    private final By dashboardMain = By.id("dashboardMain");
+    private final By loginError = By.id("loginError");
+
     @BeforeEach
     void setUp() {
-        baseUrl = System.getProperty("test.baseUrl", "http://127.0.0.1:5000").replaceAll("/$", "");
-        validUser = System.getProperty("test.login.user", "civictrack-demo");
-        validPass = System.getProperty("test.login.password", "DeployGuard@2025");
+        baseUrl = System.getProperty(
+                "test.baseUrl", "http://127.0.0.1:5000"
+        ).replaceAll("/$", "");
+
+        validUser = System.getProperty(
+                "test.login.user", "civictrack-demo"
+        );
+
+        validPass = System.getProperty(
+                "test.login.password", "DeployGuard@2025"
+        );
 
         WebDriverManager.chromedriver().setup();
+
         ChromeOptions options = new ChromeOptions();
-        options.addArguments("--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1280,900");
+        options.addArguments(
+                "--headless=new",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--window-size=1280,900"
+        );
+
         driver = new ChromeDriver(options);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+
+        // Use explicit waits only.
+        driver.manage().timeouts()
+                .implicitlyWait(Duration.ZERO);
+
+        wait = new WebDriverWait(
+                driver, Duration.ofSeconds(25)
+        );
     }
 
     @AfterEach
@@ -52,36 +73,83 @@ class LoginAutomationTest {
 
     private void openLogin() {
         driver.get(baseUrl + "/login");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("loginButton")));
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(loginButton)
+        );
     }
 
     private void submitLogin(String user, String password) {
-        WebElement userField = driver.findElement(By.id("username"));
-        WebElement passField = driver.findElement(By.id("password"));
+        WebElement userField = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("username")
+                )
+        );
+
+        WebElement passField = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("password")
+                )
+        );
+
         userField.clear();
         passField.clear();
+
         if (user != null) {
             userField.sendKeys(user);
         }
+
         if (password != null) {
             passField.sendKeys(password);
         }
-        driver.findElement(By.id("loginButton")).click();
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(loginButton)
+        ).click();
+    }
+
+    private void verifyDashboard() {
+        // Wait for either successful login or a visible login error.
+        wait.until(ExpectedConditions.or(
+                ExpectedConditions.visibilityOfElementLocated(dashboardMain),
+                ExpectedConditions.visibilityOfElementLocated(loginError)
+        ));
+
+        if (!driver.findElements(loginError).isEmpty()
+                && driver.findElement(loginError).isDisplayed()) {
+            throw new AssertionError(
+                    "Login was rejected: "
+                            + driver.findElement(loginError).getText()
+            );
+        }
+
+        assertTrue(
+                driver.findElement(dashboardMain).isDisplayed(),
+                "Dashboard should be visible after successful login"
+        );
     }
 
     @Test
     void validCredentials_openDashboard() {
         openLogin();
         submitLogin(validUser, validPass);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("dashboardMain")));
-        assertTrue(driver.findElement(By.id("dashboardTitle")).getText().contains("System status"));
+        verifyDashboard();
+
+        assertTrue(
+                driver.findElement(By.id("dashboardTitle"))
+                        .getText().contains("System status")
+        );
     }
 
     @Test
     void invalidPassword_showsError() {
         openLogin();
         submitLogin(validUser, "not-the-password");
-        WebElement err = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("loginError")));
+
+        WebElement err = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(loginError)
+        );
+
         assertTrue(err.getText().toLowerCase().contains("invalid"));
     }
 
@@ -89,7 +157,11 @@ class LoginAutomationTest {
     void invalidUsername_showsError() {
         openLogin();
         submitLogin("unknown-user", validPass);
-        WebElement err = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("loginError")));
+
+        WebElement err = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(loginError)
+        );
+
         assertTrue(err.getText().toLowerCase().contains("invalid"));
     }
 
@@ -97,7 +169,13 @@ class LoginAutomationTest {
     void emptyUsername_showsValidation() {
         openLogin();
         submitLogin("", validPass);
-        WebElement msg = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("usernameValidation")));
+
+        WebElement msg = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("usernameValidation")
+                )
+        );
+
         assertTrue(msg.getText().toLowerCase().contains("username"));
     }
 
@@ -105,7 +183,13 @@ class LoginAutomationTest {
     void emptyPassword_showsValidation() {
         openLogin();
         submitLogin(validUser, "");
-        WebElement msg = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("passwordValidation")));
+
+        WebElement msg = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("passwordValidation")
+                )
+        );
+
         assertTrue(msg.getText().toLowerCase().contains("password"));
     }
 
@@ -113,11 +197,30 @@ class LoginAutomationTest {
     void logout_endsSession() {
         openLogin();
         submitLogin(validUser, validPass);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("logoutButton")));
-        driver.findElement(By.id("logoutButton")).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("loginButton")));
+        verifyDashboard();
+
+        WebElement logout = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("logoutButton")
+                )
+        );
+
+        logout.click();
+
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(loginButton)
+        );
+
         driver.get(baseUrl + "/dashboard");
-        wait.until(ExpectedConditions.urlContains("/login"));
-        assertEquals(true, driver.getCurrentUrl().contains("/login"));
+
+        wait.until(
+                ExpectedConditions.urlContains("/login")
+        );
+
+        assertTrue(
+                driver.getCurrentUrl().contains("/login"),
+                "User should be redirected to login after logout"
+        );
     }
 }
+```
