@@ -1,4 +1,3 @@
-
 package edu.bmsce.deployguard;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
@@ -29,6 +28,15 @@ class LoginAutomationTest {
     private final By dashboardMain = By.id("dashboardMain");
     private final By loginError = By.id("loginError");
 
+    private void pause(int seconds) {
+        try {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Demo interrupted", e);
+        }
+    }
+
     @BeforeEach
     void setUp() {
         baseUrl = System.getProperty(
@@ -54,7 +62,6 @@ class LoginAutomationTest {
 
         driver = new ChromeDriver(options);
 
-        // Use explicit waits only.
         driver.manage().timeouts()
                 .implicitlyWait(Duration.ZERO);
 
@@ -66,7 +73,11 @@ class LoginAutomationTest {
     @AfterEach
     void tearDown() {
         if (driver != null) {
-            driver.quit();
+            try {
+                pause(5);
+            } finally {
+                driver.quit();
+            }
         }
     }
 
@@ -76,6 +87,8 @@ class LoginAutomationTest {
         wait.until(
                 ExpectedConditions.elementToBeClickable(loginButton)
         );
+
+        pause(3);
     }
 
     private void submitLogin(String user, String password) {
@@ -92,23 +105,28 @@ class LoginAutomationTest {
         );
 
         userField.clear();
-        passField.clear();
+        pause(1);
 
         if (user != null) {
             userField.sendKeys(user);
         }
+        pause(2);
+
+        passField.clear();
 
         if (password != null) {
             passField.sendKeys(password);
         }
+        pause(2);
 
         wait.until(
                 ExpectedConditions.elementToBeClickable(loginButton)
         ).click();
+
+        pause(3);
     }
 
     private void verifyDashboard() {
-        // Wait for either successful login or a visible login error.
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOfElementLocated(dashboardMain),
                 ExpectedConditions.visibilityOfElementLocated(loginError)
@@ -126,6 +144,8 @@ class LoginAutomationTest {
                 driver.findElement(dashboardMain).isDisplayed(),
                 "Dashboard should be visible after successful login"
         );
+
+        pause(10);
     }
 
     @Test
@@ -150,6 +170,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(err.getText().toLowerCase().contains("invalid"));
+        pause(5);
     }
 
     @Test
@@ -162,6 +183,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(err.getText().toLowerCase().contains("invalid"));
+        pause(5);
     }
 
     @Test
@@ -176,6 +198,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(msg.getText().toLowerCase().contains("username"));
+        pause(5);
     }
 
     @Test
@@ -190,6 +213,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(msg.getText().toLowerCase().contains("password"));
+        pause(5);
     }
 
     @Test
@@ -204,7 +228,9 @@ class LoginAutomationTest {
                 )
         );
 
+        pause(2);
         logout.click();
+        pause(3);
 
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(loginButton)
@@ -220,6 +246,7 @@ class LoginAutomationTest {
                 driver.getCurrentUrl().contains("/login"),
                 "User should be redirected to login after logout"
         );
+
+        pause(5);
     }
 }
-
