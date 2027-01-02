@@ -10,12 +10,6 @@ pipeline {
         )
 
         booleanParam(
-            name: 'RUN_SONAR',
-            defaultValue: false,
-            description: 'Run SonarQube analysis. Requires configured SonarQube server and scanner.'
-        )
-
-        booleanParam(
             name: 'DEPLOY_KUBERNETES',
             defaultValue: false,
             description: 'Deploy using Helm. Requires Kubernetes, kubectl and Helm.'
@@ -42,12 +36,9 @@ pipeline {
         HELM_RELEASE = 'civictrack'
         HELM_NAMESPACE = 'deployguard'
 
-        SONAR_PROJECT = 'nimitha120706_DevOps_DeployGuard'
-        SONAR_SERVER_ID = 'SonarCloud'
-
         COMPOSE_URL = 'http://127.0.0.1:5002'
         CIVICTRACK_PORT = '5002'
-        K8S_NODEPORT_URL = 'http://127.0.0.1:30080'
+        K8S_NODEPORT_URL = 'http://127.0.0.1:30081'
 
         DEPLOY_IMAGE_REPO = 'civictrack'
 
@@ -172,33 +163,6 @@ pipeline {
             }
         }
 
-        // Stage 7: SonarQube
-        stage('SonarQube Analysis & Quality Gate') {
-            when {
-                expression {
-                    return params.RUN_SONAR
-                }
-            }
-
-            steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                    script {
-                        withSonarQubeEnv("${SONAR_SERVER_ID}") {
-                            def sonarScanner = tool 'SonarScanner'
-                            bat """
-                                "${sonarScanner}\\bin\\sonar-scanner.bat" ^
-                                  -Dproject.settings=sonar-project.properties ^
-                                  -Dsonar.projectKey=%SONAR_PROJECT%
-                            """
-                        }
-
-                        timeout(time: 5, unit: 'MINUTES') {
-                            waitForQualityGate abortPipeline: true
-                        }
-                    }
-                }
-            }
-        }
 
         // Stage 8: Docker Hub push
         stage('Docker Hub Push') {
