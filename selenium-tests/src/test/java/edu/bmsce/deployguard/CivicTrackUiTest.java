@@ -35,7 +35,6 @@ class CivicTrackUiTest {
 
         ChromeOptions options = new ChromeOptions();
         options.addArguments(
-                "--headless=new",
                 "--no-sandbox",
                 "--disable-gpu",
                 "--window-size=1280,900"
