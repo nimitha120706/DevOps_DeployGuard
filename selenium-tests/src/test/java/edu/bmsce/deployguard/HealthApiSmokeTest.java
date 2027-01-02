@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HealthApiSmokeTest {
 
     private String baseUrl() {
-        return System.getProperty("test.baseUrl", "http://127.0.0.1:5000").replaceAll("/$", "");
+        return System.getProperty("test.baseUrl", "http://127.0.0.1:5001").replaceAll("/$", "");
     }
 
     @Test
