@@ -74,7 +74,7 @@ class LoginAutomationTest {
     void tearDown() {
         if (driver != null) {
             try {
-                pause(5);
+                pause(2);
             } finally {
                 driver.quit();
             }
@@ -88,7 +88,7 @@ class LoginAutomationTest {
                 ExpectedConditions.elementToBeClickable(loginButton)
         );
 
-        pause(3);
+        pause(1);
     }
 
     private void submitLogin(String user, String password) {
@@ -110,20 +110,20 @@ class LoginAutomationTest {
         if (user != null) {
             userField.sendKeys(user);
         }
-        pause(2);
+        pause(1);
 
         passField.clear();
 
         if (password != null) {
             passField.sendKeys(password);
         }
-        pause(2);
+        pause(1);
 
         wait.until(
                 ExpectedConditions.elementToBeClickable(loginButton)
         ).click();
 
-        pause(3);
+        pause(1);
     }
 
     private void verifyDashboard() {
@@ -145,7 +145,7 @@ class LoginAutomationTest {
                 "Dashboard should be visible after successful login"
         );
 
-        pause(10);
+        pause(3);
     }
 
     @Test
@@ -170,7 +170,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(err.getText().toLowerCase().contains("invalid"));
-        pause(5);
+        pause(2);
     }
 
     @Test
@@ -183,7 +183,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(err.getText().toLowerCase().contains("invalid"));
-        pause(5);
+        pause(2);
     }
 
     @Test
@@ -198,7 +198,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(msg.getText().toLowerCase().contains("username"));
-        pause(5);
+        pause(2);
     }
 
     @Test
@@ -213,7 +213,7 @@ class LoginAutomationTest {
         );
 
         assertTrue(msg.getText().toLowerCase().contains("password"));
-        pause(5);
+        pause(2);
     }
 
     @Test
@@ -230,7 +230,7 @@ class LoginAutomationTest {
 
         pause(2);
         logout.click();
-        pause(3);
+        pause(1);
 
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(loginButton)
@@ -247,6 +247,6 @@ class LoginAutomationTest {
                 "User should be redirected to login after logout"
         );
 
-        pause(5);
+        pause(2);
     }
 }
