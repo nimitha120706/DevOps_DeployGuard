@@ -270,51 +270,52 @@ stage('Helm Deploy') {
 }
 
         // Stage 10: Selenium login automation
-        stage('Selenium (Maven)') {
-            when {
-                expression {
-                    return params.RUN_SELENIUM
-                }
-            }
+       
+stage('Selenium (Maven)') {
+    agent {
+        label 'visible-selenium'
+    }
 
-            steps {
-                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                    bat '''
-                        docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d
-                        curl.exe --fail --retry 20 --retry-delay 2 %COMPOSE_URL%/health
-                    '''
-                    script {
-                        def mvnBat = '''
-                            cd selenium-tests
-                            C:/Maven/apache-maven-3.10.0/bin/mvn.cmd -B ^
-                              -Dtest.baseUrl=%COMPOSE_URL% ^
-                              -Dtest.login.user=%TEST_LOGIN_USER% ^
-                              -Dtest.login.password=%TEST_LOGIN_PASSWORD% ^
-                              test
-                        '''
-                        try {
-                            withCredentials([
-                                usernamePassword(
-                                    credentialsId: 'CIVICTRACK_DEMO_LOGIN',
-                                    usernameVariable: 'TEST_LOGIN_USER',
-                                    passwordVariable: 'TEST_LOGIN_PASSWORD'
-                                )
-                            ]) { bat mvnBat }
-                        } catch (err) {
-                            echo "CIVICTRACK_DEMO_LOGIN not set — using demo defaults from .env.example"
-                            bat '''
-                                cd selenium-tests
-                                C:/Maven/apache-maven-3.10.0/bin/mvn.cmd -B ^
-                                  -Dtest.baseUrl=%COMPOSE_URL% ^
-                                  -Dtest.login.user=civictrack-demo ^
-                                  -Dtest.login.password=DeployGuard@2025 ^
-                                  test
-                            '''
-                        }
-                    }
-                }
+    when {
+        expression {
+            return params.RUN_SELENIUM
+        }
+    }
+
+    steps {
+        // Get the project files on the desktop agent
+        checkout scm
+
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+            bat '''
+                where java
+                where docker
+                where mvn
+
+                docker-compose --env-file .env.ci -f docker-compose.yml -f docker-compose.jenkins.yml up -d
+                curl.exe --fail --retry 20 --retry-delay 2 %COMPOSE_URL%/health
+            '''
+
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'CIVICTRACK_DEMO_LOGIN',
+                    usernameVariable: 'TEST_LOGIN_USER',
+                    passwordVariable: 'TEST_LOGIN_PASSWORD'
+                )
+            ]) {
+                bat '''
+                    cd selenium-tests
+                    C:/Maven/apache-maven-3.10.0/bin/mvn.cmd -B ^
+                      -Dtest.baseUrl=%COMPOSE_URL% ^
+                      -Dtest.login.user=%TEST_LOGIN_USER% ^
+                      -Dtest.login.password=%TEST_LOGIN_PASSWORD% ^
+                      test
+                '''
             }
         }
+    }
+}
+
 
         // Stage 11: Deployment verification
         stage('Verify Deployment') {
