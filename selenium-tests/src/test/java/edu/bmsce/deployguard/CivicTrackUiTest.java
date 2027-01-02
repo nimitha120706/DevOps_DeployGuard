@@ -1,3 +1,4 @@
+
 package edu.bmsce.deployguard;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
@@ -24,6 +25,15 @@ class CivicTrackUiTest {
     private String validUser;
     private String validPass;
 
+    private void pause(int seconds) {
+        try {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Demo interrupted", e);
+        }
+    }
+
     @BeforeEach
     void setUp() {
         baseUrl = System.getProperty("test.baseUrl", "http://127.0.0.1:5001")
@@ -48,29 +58,42 @@ class CivicTrackUiTest {
     @AfterEach
     void tearDown() {
         if (driver != null) {
-            driver.quit();
+            try {
+                pause(5);
+            } finally {
+                driver.quit();
+            }
         }
     }
 
     private void login() {
         driver.get(baseUrl + "/login");
+        pause(3);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("loginButton")
         ));
 
         driver.findElement(By.id("username")).sendKeys(validUser);
+        pause(2);
+
         driver.findElement(By.id("password")).sendKeys(validPass);
+        pause(2);
+
         driver.findElement(By.id("loginButton")).click();
+        pause(3);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("dashboardMain")
         ));
+
+        pause(5);
     }
 
     @Test
     void homePageShowsCivicTrackAndComplaintForm() {
         driver.get(baseUrl + "/");
+        pause(5);
 
         String body = driver.findElement(By.tagName("body")).getText();
 
@@ -78,6 +101,8 @@ class CivicTrackUiTest {
                 body.contains("CivicTrack") || body.toLowerCase().contains("complaint"),
                 "Home page should load CivicTrack UI"
         );
+
+        pause(8);
     }
 
     @Test
@@ -90,10 +115,14 @@ class CivicTrackUiTest {
                 )
         );
 
+        pause(5);
+
         assertTrue(
                 dashboardTitle.getText().contains("System status"),
                 "Dashboard should display System status"
         );
+
+        pause(5);
 
         String pageSource = driver.getPageSource().toLowerCase();
 
@@ -101,5 +130,7 @@ class CivicTrackUiTest {
                 pageSource.contains("health") || pageSource.contains("status"),
                 "Dashboard should reference health/status"
         );
+
+        pause(10);
     }
 }
