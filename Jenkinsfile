@@ -193,7 +193,7 @@ pipeline {
                     echo Username verified: %DH_USER%
                     echo Logging in to Docker Hub...
 
-                    echo %DH_PASS% | docker login -u "%DH_USER%" --password-stdin
+                    powershell -NoProfile -NonInteractive -Command "$env:DH_PASS | docker login -u $env:DH_USER --password-stdin"
 
                     if errorlevel 1 (
                         echo ERROR: Docker Hub login failed.
