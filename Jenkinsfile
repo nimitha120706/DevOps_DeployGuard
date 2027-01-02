@@ -227,40 +227,47 @@ pipeline {
     }
 }
         // Stage 9: Kubernetes and Helm deployment
-        stage('Helm Deploy') {
-            when {
-                expression {
-                    return params.DEPLOY_KUBERNETES
-                }
-            }
-
-            steps {
-                bat '''
-                    kubectl --kubeconfig=%KUBECONFIG_PATH% apply -f k8s/namespace.yaml
-                '''
-
-                script {
-                    def valuesArgument = params.DEPLOY_HA_PROFILE
-                        ? '-f helm/deployguard/values-ha.yaml'
-                        : '--set replicaCount=1'
-
-                    def pullPolicy = params.PUSH_TO_DOCKERHUB
-                        ? 'IfNotPresent'
-                        : 'Never'
-
-                    bat """
-                        "%HELM_EXE%" upgrade --install %HELM_RELEASE% helm/deployguard ^
-                          --kubeconfig %KUBECONFIG_PATH% ^
-                          -n %HELM_NAMESPACE% --create-namespace ^
-                          ${valuesArgument} ^
-                          --set image.repository=${env.DEPLOY_IMAGE_REPO} ^
-                          --set image.tag=%DOCKER_IMAGE_TAG% ^
-                          --set image.pullPolicy=${pullPolicy} ^
-                          --wait --timeout 5m
-                    """
-                }
-            }
+       
+stage('Helm Deploy') {
+    when {
+        expression {
+            return params.DEPLOY_KUBERNETES
         }
+    }
+
+    steps {
+        bat '''
+            kubectl --kubeconfig=%KUBECONFIG_PATH% apply -f k8s/namespace.yaml
+        '''
+
+        script {
+            def valuesArgument = params.DEPLOY_HA_PROFILE
+                ? '-f helm/deployguard/values-ha.yaml'
+                : '--set replicaCount=1'
+
+            def imageRepository = params.PUSH_TO_DOCKERHUB
+                ? 'pspclg/deployguard-civictrack'
+                : 'civictrack'
+
+            def pullPolicy = params.PUSH_TO_DOCKERHUB
+                ? 'Always'
+                : 'Never'
+
+            echo "Deploying image: ${imageRepository}:${env.DOCKER_IMAGE_TAG}"
+
+            bat """
+                "%HELM_EXE%" upgrade --install %HELM_RELEASE% helm/deployguard ^
+                  --kubeconfig %KUBECONFIG_PATH% ^
+                  -n %HELM_NAMESPACE% --create-namespace ^
+                  ${valuesArgument} ^
+                  --set image.repository=${imageRepository} ^
+                  --set image.tag=%DOCKER_IMAGE_TAG% ^
+                  --set image.pullPolicy=${pullPolicy} ^
+                  --wait --timeout 5m
+            """
+        }
+    }
+}
 
         // Stage 10: Selenium login automation
         stage('Selenium (Maven)') {
