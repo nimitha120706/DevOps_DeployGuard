@@ -26,7 +26,7 @@ class CivicTrackUiTest {
 
     @BeforeEach
     void setUp() {
-        baseUrl = System.getProperty("test.baseUrl", "http://127.0.0.1:5000")
+        baseUrl = System.getProperty("test.baseUrl", "http://127.0.0.1:5001")
                 .replaceAll("/$", "");
         validUser = System.getProperty("test.login.user", "civictrack-demo");
         validPass = System.getProperty("test.login.password", "DeployGuard@2025");
