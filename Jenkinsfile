@@ -165,43 +165,67 @@ pipeline {
 
 
         // Stage 8: Docker Hub push
-        stage('Docker Hub Push') {
-            when {
-                expression {
-                    return params.PUSH_TO_DOCKERHUB
-                }
+       stage('Docker Hub Push') {
+    when {
+        expression {
+            return params.PUSH_TO_DOCKERHUB
+        }
+    }
+
+    steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'DOCKERHUB_CREDENTIALS',
+                    usernameVariable: 'DH_USER',
+                    passwordVariable: 'DH_PASS'
+                )
+            ]) {
+                bat '''
+                    @echo off
+                    echo Checking Docker Hub credentials...
+
+                    if not "%DH_USER%"=="pspclg" (
+                        echo ERROR: Incorrect Docker Hub username.
+                        exit /b 1
+                    )
+
+                    echo Username verified: %DH_USER%
+                    echo Logging in to Docker Hub...
+
+                    echo %DH_PASS% | docker login -u "%DH_USER%" --password-stdin
+
+                    if errorlevel 1 (
+                        echo ERROR: Docker Hub login failed.
+                        exit /b 1
+                    )
+
+                    echo Docker Hub login successful.
+
+                    docker tag %DOCKER_LOCAL_NAME%:%DOCKER_IMAGE_TAG% %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
+
+                    if errorlevel 1 exit /b 1
+
+                    docker push %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
+
+                    if errorlevel 1 exit /b 1
+
+                    if not exist reports mkdir reports
+
+                    echo %DH_USER%/%DOCKER_HUB_REPO% > reports/docker-image-repo.txt
+                '''
             }
 
-            steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                    withCredentials([
-                        usernamePassword(
-                            credentialsId: 'DOCKERHUB_CREDENTIALS',
-                            usernameVariable: 'DH_USER',
-                            passwordVariable: 'DH_PASS'
-                        )
-                    ]) {
-                        bat '''
-                            @echo off
-                            echo %DH_PASS% | docker login -u %DH_USER% --password-stdin
+            script {
+                env.DEPLOY_IMAGE_REPO = readFile(
+                    'reports/docker-image-repo.txt'
+                ).trim()
 
-                            docker tag %DOCKER_LOCAL_NAME%:%DOCKER_IMAGE_TAG% %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
-
-                            docker push %DH_USER%/%DOCKER_HUB_REPO%:%DOCKER_IMAGE_TAG%
-
-                            echo %DH_USER%/%DOCKER_HUB_REPO% > reports/docker-image-repo.txt
-                        '''
-                    }
-
-                    script {
-                        env.DEPLOY_IMAGE_REPO = readFile(
-                            'reports/docker-image-repo.txt'
-                        ).trim()
-                    }
-                }
+                echo "Docker image pushed: ${env.DEPLOY_IMAGE_REPO}"
             }
         }
-
+    }
+}
         // Stage 9: Kubernetes and Helm deployment
         stage('Helm Deploy') {
             when {
