@@ -212,7 +212,7 @@ pipeline {
 
                     if not exist reports mkdir reports
 
-                    echo %DH_USER%/%DOCKER_HUB_REPO% > reports/docker-image-repo.txt
+                    echo %DH_USER%/deployguard-civictrack > reports/docker-image-repo.txt
                 '''
             }
 
